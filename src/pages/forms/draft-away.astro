@@ -1,6 +1,8 @@
 ---
+import DraftStatus from "../../components/DraftStatus.astro";
 import PrimaryLink from "../../components/PrimaryLink.astro";
 import PatternLayout from "../../layouts/PatternLayout.astro";
+import { DRAFT_KEY } from "../../data/storage-keys";
 const base = import.meta.env.BASE_URL;
 ---
 
@@ -22,27 +24,7 @@ const base = import.meta.env.BASE_URL;
       Your draft data is preserved in <code>sessionStorage</code>. It survives
       navigation within the same tab but is cleared when the tab is closed.
     </p>
-    <div class="p-4 bg-surface-alt rounded-sm mb-4">
-      <p class="text-sm text-muted" id="draft-status"></p>
-    </div>
+    <DraftStatus storageKey={DRAFT_KEY} />
     <PrimaryLink href={`${base}forms/draft`}>← Back to form</PrimaryLink>
   </div>
-
-  <script>
-    document.addEventListener("DOMContentLoaded", () => {
-      const status = document.getElementById(
-        "draft-status",
-      ) as HTMLElement | null;
-      if (!status) return;
-      const saved = sessionStorage.getItem("draft-form-data");
-      if (saved) {
-        const data = JSON.parse(saved);
-        const fields = Object.entries(data).filter(([, v]) => v).length;
-        status.textContent = `Draft found: ${fields} field(s) saved. Go back to see them restored.`;
-      } else {
-        status.textContent =
-          "No draft found. Fill in the form first, then navigate here.";
-      }
-    });
-  </script>
 </PatternLayout>

@@ -1,0 +1,30 @@
+---
+interface Props {
+  storageKey: string;
+}
+const { storageKey } = Astro.props;
+---
+
+<div class="p-4 bg-surface-alt rounded-sm mb-4">
+  <p class="text-sm text-muted" data-draft-status data-storage-key={storageKey}>
+  </p>
+</div>
+
+<script>
+  // Runs once for every instance; each reports the draft under its own key.
+  document
+    .querySelectorAll<HTMLElement>("[data-draft-status]")
+    .forEach((status) => {
+      const key = status.dataset.storageKey;
+      if (!key) return;
+      const saved = sessionStorage.getItem(key);
+      if (saved) {
+        const data = JSON.parse(saved);
+        const fields = Object.values(data).filter(Boolean).length;
+        status.textContent = `Draft found: ${fields} field(s) saved. Go back to see them restored.`;
+      } else {
+        status.textContent =
+          "No draft found. Fill in the form first, then navigate here.";
+      }
+    });
+</script>

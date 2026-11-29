@@ -1,11 +1,12 @@
 ---
+import SiteFooter from "../components/SiteFooter.astro";
+import SiteHeader from "../components/SiteHeader.astro";
 import "../styles/app.css";
 
 interface Props {
   title: string;
 }
 const { title } = Astro.props;
-const base = import.meta.env.BASE_URL;
 ---
 
 <html lang="en" id="theme-root">
@@ -26,38 +27,11 @@ const base = import.meta.env.BASE_URL;
     </script>
   </head>
   <body class="bg-bg text-foreground">
-    <header
-      class="sticky top-0 z-10 bg-bg px-4 py-4 mb-6 border-b border-border flex items-center justify-between"
-    >
-      <a
-        href={base}
-        class="text-lg font-bold text-foreground no-underline hover:text-primary"
-        >CRZ Patterns</a
-      >
-      <button
-        type="button"
-        command="--toggle-theme"
-        commandfor="theme-root"
-        class="text-sm text-muted border border-border rounded-sm px-3 py-1 cursor-pointer hover:bg-surface-alt"
-        aria-label="Toggle dark mode"
-        ><span class="dark:hidden">Dark</span><span class="hidden dark:inline"
-          >Light</span
-        ></button
-      >
-    </header>
+    <SiteHeader />
     <div class="px-4">
       <slot />
     </div>
-    <footer
-      class="px-4 py-4 mt-12 border-t border-border text-sm text-muted"
-    >
-      Based on <a
-        href="https://github.com/koji-1009/crumple-zone-architecture"
-        class="text-primary">Crumple Zone Architecture</a
-      >
-      · Built with <a href="https://astro.build" class="text-primary">Astro</a>
-      + <a href="https://tailwindcss.com" class="text-primary">Tailwind CSS</a>
-    </footer>
+    <SiteFooter />
     <script is:inline>
       /* Crumple zone for `closedby`. Chrome 134 and Firefox 141 ship it, but
          Safari has it in preview only, so released Safari and iOS Safari

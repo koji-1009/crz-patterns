@@ -1,0 +1,34 @@
+---
+interface Props {
+  label: string;
+  storageKey: string;
+  fields: string[];
+}
+const { label, storageKey, fields } = Astro.props;
+---
+
+<div
+  data-step-summary
+  data-label={label}
+  data-storage-key={storageKey}
+  data-fields={fields.join(" ")}
+  class="p-3 bg-surface-alt rounded-sm mb-4 text-sm"
+>
+</div>
+
+<script>
+  // Runs once for every instance; each summarises its own fields.
+  document
+    .querySelectorAll<HTMLElement>("[data-step-summary]")
+    .forEach((summary) => {
+      const { label, storageKey, fields } = summary.dataset;
+      const saved = storageKey ? sessionStorage.getItem(storageKey) : null;
+      if (!saved) return;
+      const data: Record<string, unknown> = JSON.parse(saved);
+      const values = (fields ?? "")
+        .split(" ")
+        .filter(Boolean)
+        .map((f) => (typeof data[f] === "string" ? data[f] : ""));
+      summary.textContent = `${label}: ${values.join(" / ")}`;
+    });
+</script>

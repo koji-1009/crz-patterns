@@ -4,71 +4,83 @@ import PrimaryButton from "./PrimaryButton.astro";
 import TextAreaField from "./TextAreaField.astro";
 
 interface Props {
+  id: string;
   action: string;
+  storageKey: string;
 }
-const { action } = Astro.props;
+const { id, action, storageKey } = Astro.props;
 ---
 
 <!-- GET back to this page, not POST: GitHub Pages serves static files and
      has nothing to accept a POST. The action must carry BASE_URL, or the
      submit leaves the site root and 404s. Inputs carry no `name`, so the GET
      puts no personal data in the URL; the draft is keyed by id instead. -->
-<form id="draft-form" method="get" action={action}>
+<form
+  id={`${id}-form`}
+  method="get"
+  action={action}
+  data-draft-form
+  data-storage-key={storageKey}
+>
   <div class="grid gap-4 max-w-[400px]">
-    <FormField label="Name" type="text" id="draft-name" autocomplete="name" />
+    <FormField
+      label="Name"
+      type="text"
+      id={`${id}-name`}
+      autocomplete="name"
+    />
     <FormField
       label="Email"
       type="email"
-      id="draft-email"
+      id={`${id}-email`}
       autocomplete="email"
     />
-    <TextAreaField label="Message" id="draft-message" rows={3} />
+    <TextAreaField label="Message" id={`${id}-message`} rows={3} />
     <PrimaryButton type="submit">Submit</PrimaryButton>
   </div>
 </form>
 
 <script>
-  const KEY = "draft-form-data";
+  // Runs once for every instance; each form keeps its draft under its own key.
+  document
+    .querySelectorAll<HTMLFormElement>("form[data-draft-form]")
+    .forEach((form) => {
+      const key = form.dataset.storageKey;
+      if (!key) return;
 
-  document.addEventListener("DOMContentLoaded", () => {
-    const form = document.getElementById(
-      "draft-form",
-    ) as HTMLFormElement | null;
-    if (!form) return;
-
-    // Restore
-    const saved = sessionStorage.getItem(KEY);
-    if (saved) {
-      const data = JSON.parse(saved);
-      for (const [id, value] of Object.entries(data)) {
-        const el = form.elements.namedItem(id);
-        if (
-          el instanceof HTMLInputElement ||
-          el instanceof HTMLTextAreaElement
-        ) {
-          el.value = value as string;
+      // Restore
+      const saved = sessionStorage.getItem(key);
+      if (saved) {
+        const data = JSON.parse(saved);
+        for (const [id, value] of Object.entries(data)) {
+          const el = form.elements.namedItem(id);
+          if (
+            el instanceof HTMLInputElement ||
+            el instanceof HTMLTextAreaElement
+          ) {
+            el.value = value as string;
+          }
         }
       }
-    }
 
-    // Save on input
-    form.addEventListener("input", () => {
-      const data: Record<string, string> = {};
-      for (const el of form.elements) {
-        if (
-          (el instanceof HTMLInputElement ||
-            el instanceof HTMLTextAreaElement) &&
-          el.id
-        ) {
-          data[el.id] = el.value;
+      // Save on input
+      form.addEventListener("input", () => {
+        const data: Record<string, string> = {};
+        for (const el of form.elements) {
+          if (
+            (el instanceof HTMLInputElement ||
+              el instanceof HTMLTextAreaElement) &&
+            el.id
+          ) {
+            data[el.id] = el.value;
+          }
         }
-      }
-      sessionStorage.setItem(KEY, JSON.stringify(data));
-    });
+        sessionStorage.setItem(key, JSON.stringify(data));
+      });
 
-    // Clear on submit
-    form.addEventListener("submit", () => {
-      sessionStorage.removeItem(KEY);
+      // Clear on submit
+      form.addEventListener("submit", () => {
+        sessionStorage.removeItem(key);
+      });
     });
-  });
 </script>
