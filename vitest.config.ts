@@ -17,7 +17,8 @@ const renderAstro: BrowserCommand<
 };
 
 // getViteConfig loads astro.config.mjs, so .astro files compile as in the
-// build. Playwright owns tests/*.spec.ts.
+// build. Unit tests mirror src/ (tests/features, tests/shared, tests/pages);
+// Playwright owns tests/*.spec.ts.
 export default getViteConfig({
   test: {
     projects: [
@@ -25,15 +26,15 @@ export default getViteConfig({
         extends: true,
         test: {
           name: "node",
-          include: ["tests/unit/**/*.test.ts"],
-          exclude: ["tests/unit/**/*.browser.test.ts"],
+          include: ["tests/**/*.test.ts"],
+          exclude: ["tests/**/*.browser.test.ts"],
         },
       },
       {
         extends: true,
         test: {
           name: "browser",
-          include: ["tests/unit/**/*.browser.test.ts"],
+          include: ["tests/**/*.browser.test.ts"],
           browser: {
             enabled: true,
             provider: playwright(),
