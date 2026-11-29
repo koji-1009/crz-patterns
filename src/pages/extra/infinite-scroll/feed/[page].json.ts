@@ -1,5 +1,5 @@
 import type { APIRoute } from "astro";
-import { feedPage, TOTAL_PAGES } from "../../../../data/feed";
+import { feedPage, TOTAL_PAGES } from "../../../../features/feed/data/feed";
 
 // Page 1 is rendered into the HTML at build time; chunks 2..N are
 // generated here as static JSON files, also at build time.

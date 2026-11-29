@@ -1,8 +1,8 @@
 ---
-import DraftStatus from "../../components/DraftStatus.astro";
-import PrimaryLink from "../../components/PrimaryLink.astro";
-import PatternLayout from "../../layouts/PatternLayout.astro";
-import { DRAFT_KEY } from "../../data/storage-keys";
+import DraftStatus from "../../features/draft/components/DraftStatus.astro";
+import { DRAFT_KEY } from "../../features/draft/storage";
+import PrimaryLink from "../../shared/components/PrimaryLink.astro";
+import PatternLayout from "../../shared/layout/PatternLayout.astro";
 const base = import.meta.env.BASE_URL;
 ---
 

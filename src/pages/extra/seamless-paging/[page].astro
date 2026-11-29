@@ -1,7 +1,7 @@
 ---
-import PagedList from "../../../components/PagedList.astro";
-import PatternLayout from "../../../layouts/PatternLayout.astro";
-import { feedPage, TOTAL_PAGES } from "../../../data/feed";
+import PagedList from "../../../features/feed/components/PagedList.astro";
+import { feedPage, TOTAL_PAGES } from "../../../features/feed/data/feed";
+import PatternLayout from "../../../shared/layout/PatternLayout.astro";
 
 export function getStaticPaths() {
   return Array.from({ length: TOTAL_PAGES }, (_, i) => ({

@@ -1,0 +1,86 @@
+---
+import FormField from "../../../shared/components/FormField.astro";
+import PrimaryButton from "../../../shared/components/PrimaryButton.astro";
+import TextAreaField from "./TextAreaField.astro";
+
+interface Props {
+  id: string;
+  action: string;
+  storageKey: string;
+}
+const { id, action, storageKey } = Astro.props;
+---
+
+<!-- GET back to this page, not POST: GitHub Pages serves static files and
+     has nothing to accept a POST. The action must carry BASE_URL, or the
+     submit leaves the site root and 404s. Inputs carry no `name`, so the GET
+     puts no personal data in the URL; the draft is keyed by id instead. -->
+<form
+  id={`${id}-form`}
+  method="get"
+  action={action}
+  data-draft-form
+  data-storage-key={storageKey}
+>
+  <div class="grid gap-4 max-w-[400px]">
+    <FormField
+      label="Name"
+      type="text"
+      id={`${id}-name`}
+      autocomplete="name"
+    />
+    <FormField
+      label="Email"
+      type="email"
+      id={`${id}-email`}
+      autocomplete="email"
+    />
+    <TextAreaField label="Message" id={`${id}-message`} rows={3} />
+    <PrimaryButton type="submit">Submit</PrimaryButton>
+  </div>
+</form>
+
+<script>
+  // Runs once for every instance; each form keeps its draft under its own key.
+  document
+    .querySelectorAll<HTMLFormElement>("form[data-draft-form]")
+    .forEach((form) => {
+      const key = form.dataset.storageKey;
+      if (!key) return;
+
+      // Restore
+      const saved = sessionStorage.getItem(key);
+      if (saved) {
+        const data = JSON.parse(saved);
+        for (const [id, value] of Object.entries(data)) {
+          const el = form.elements.namedItem(id);
+          if (
+            el instanceof HTMLInputElement ||
+            el instanceof HTMLTextAreaElement
+          ) {
+            el.value = value as string;
+          }
+        }
+      }
+
+      // Save on input
+      form.addEventListener("input", () => {
+        const data: Record<string, string> = {};
+        for (const el of form.elements) {
+          if (
+            (el instanceof HTMLInputElement ||
+              el instanceof HTMLTextAreaElement) &&
+            el.id
+          ) {
+            data[el.id] = el.value;
+          }
+        }
+        sessionStorage.setItem(key, JSON.stringify(data));
+      });
+
+      // Clear on submit
+      form.addEventListener("submit", () => {
+        sessionStorage.removeItem(key);
+      });
+    });
+</script>
