@@ -14,7 +14,7 @@ import { PID_FILE, PREVIEW_URL } from "./preview";
  */
 function run(args: string[], detach: boolean) {
   return new Promise<number>((resolve, reject) => {
-    const child = spawn("npx", ["astro", ...args], {
+    const child = spawn("pnpm", ["exec", "astro", ...args], {
       stdio: "ignore",
       detached: detach,
     });

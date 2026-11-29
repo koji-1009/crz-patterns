@@ -2,6 +2,7 @@
   "name": "crz-patterns",
   "type": "module",
   "version": "0.0.1",
+  "packageManager": "pnpm@12.23.0",
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
@@ -20,8 +21,5 @@
     "@playwright/test": "^1.65.1",
     "@types/node": "^26.6.7",
     "typescript": "^6.0.3"
-  },
-  "allowScripts": {
-    "fsevents": false
   }
 }
