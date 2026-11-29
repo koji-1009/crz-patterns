@@ -8,7 +8,9 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "test": "playwright test",
+    "test": "pnpm test:unit && pnpm test:e2e",
+    "test:unit": "vitest run",
+    "test:e2e": "playwright test",
     "test:ui": "playwright test --ui"
   },
   "dependencies": {
@@ -20,6 +22,9 @@
     "@astrojs/check": "^0.9.12",
     "@playwright/test": "^1.65.1",
     "@types/node": "^26.6.7",
-    "typescript": "^6.0.3"
+    "@vitest/browser-playwright": "^5.1.2",
+    "playwright": "^1.65.1",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
   }
 }
