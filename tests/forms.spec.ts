@@ -81,6 +81,67 @@ test.describe("multi-step form", () => {
     await expect(result).toHaveText(/Submitted!/);
     await expect(result).toBeFocused();
   });
+
+  test("what each step stores reaches the later steps", async ({ page }) => {
+    await page.goto("forms/multi-step/step1");
+    await page.getByLabel("Name").fill("Ada Lovelace");
+    await page.getByRole("button", { name: /Next/ }).click();
+    await page.waitForURL(/step2/);
+    await expect(page.getByText("Step 1: Ada Lovelace / john@example.com")).toBeVisible();
+
+    await page.getByLabel("Phone").fill("03-0000-0000");
+    await page.getByRole("button", { name: /Next/ }).click();
+    await page.waitForURL(/step3/);
+    const list = page.locator("[data-confirm-list]");
+    await expect(list).toContainText("Name: Ada Lovelace");
+    await expect(list).toContainText("Phone: 03-0000-0000");
+  });
+
+  test("going back restores what an earlier step stored", async ({ page }) => {
+    await page.goto("forms/multi-step/step1");
+    await page.getByLabel("Name").fill("Grace Hopper");
+    await page.getByRole("button", { name: /Next/ }).click();
+    await page.waitForURL(/step2/);
+    await page.getByRole("link", { name: /Back/ }).click();
+    await page.waitForURL(/step1/);
+    await expect(page.getByLabel("Name")).toHaveValue("Grace Hopper");
+  });
+
+  for (const step of ["step2", "step3"]) {
+    test(`${step} opened with nothing stored sends the user to step 1`, async ({
+      page,
+    }) => {
+      await page.goto(`forms/multi-step/${step}`);
+      await page.waitForURL(/step1$/);
+    });
+  }
+});
+
+test.describe("multi-step form without the script", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("the confirmation labels are part of the page", async ({ page }) => {
+    await page.goto("forms/multi-step/step3");
+    const list = page.locator("[data-confirm-list]");
+    for (const label of ["Name:", "Email:", "Address:", "Phone:"]) {
+      await expect(list).toContainText(label);
+    }
+  });
+});
+
+test.describe("draft status on another page", () => {
+  test("reports when nothing is stored", async ({ page }) => {
+    await page.goto("forms/draft-away");
+    await expect(page.getByText("No draft found.")).toBeVisible();
+  });
+
+  test("counts the fields a draft holds", async ({ page }) => {
+    await page.goto("forms/draft");
+    await page.fill("#draft-name", "Ada");
+    await page.fill("#draft-message", "hello");
+    await page.getByRole("link", { name: /Navigate away/ }).click();
+    await expect(page.getByText("Draft found: 2 field(s) saved.")).toBeVisible();
+  });
 });
 
 test.describe("input validation", () => {
@@ -92,6 +153,21 @@ test.describe("input validation", () => {
     await page.fill('input[name="email"]', "ada@example.com");
     await page.getByRole("button", { name: "Submit" }).click();
     await expect(page.getByRole("status")).toContainText("All fields valid!");
+  });
+
+  test("a value the pattern rejects blocks the submit", async ({ page }) => {
+    await page.goto("forms/validation");
+    await page.fill('input[name="name"]', "Ada");
+    await page.fill('input[name="postal"]', "1234567");
+    await page.fill('input[name="qty"]', "5");
+    await page.fill('input[name="email"]', "ada@example.com");
+    await page.getByRole("button", { name: "Submit" }).click();
+
+    const postalValid = await page
+      .locator('input[name="postal"]')
+      .evaluate((el) => (el as HTMLInputElement).validity.valid);
+    expect(postalValid).toBe(false);
+    await expect(page.locator("#validation-success")).toBeHidden();
   });
 });
 

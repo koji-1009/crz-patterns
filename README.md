@@ -57,6 +57,14 @@ pnpm install
 pnpm dev
 ```
 
+Tests follow the CRZ test strategy: Playwright checks the built pages in a real browser, and Vitest checks data, endpoints and each component on its own. Components render in Node through the Astro Container API and are checked in Chromium through Vitest Browser Mode.
+
+```bash
+pnpm test:unit   # Vitest: src/data and endpoints in Node, components in Chromium
+pnpm test:e2e    # Playwright: builds, previews and drives the site
+pnpm test        # both
+```
+
 ## Related
 
 * [Crumple Zone Architecture](https://github.com/koji-1009/crumple-zone-architecture) — The architectural principles behind this catalog
