@@ -35,7 +35,7 @@ Every pattern in this catalog has a stated "SPA assumption" — the library or f
 ## Architecture
 
 * **Zero islands** — No React, Vue, or Svelte. All interactivity via `<script>` + CSS
-* **URL as canonical source** — Tabs use URL path, loading overlay uses query params
+* **URL as canonical source** — Tabs and the loading overlay's result each live at their own prerendered URL path; no script reads the query string back
 * **sessionStorage for drafts** — Multi-step form and draft persistence
 * **localStorage for preferences** — Dark mode only
 * **Popover API / `<dialog>`** — Top layer for overlays, no `z-index` hacks

@@ -1,0 +1,46 @@
+---
+import ActionResult from "../../../components/ActionResult.astro";
+import ActionRunner from "../../../components/ActionRunner.astro";
+import PatternLayout from "../../../layouts/PatternLayout.astro";
+
+// The result is a path segment, not a query param: each state is its own
+// prerendered page, so the URL stays the canonical source with no script
+// reading it back on the client.
+export function getStaticPaths() {
+  return [
+    { params: { status: undefined } },
+    { params: { status: "complete" } },
+    { params: { status: "error" } },
+  ];
+}
+
+const { status } = Astro.params;
+const base = import.meta.env.BASE_URL;
+const pageHref = `${base}components/loading-overlay`;
+---
+
+<PatternLayout
+  title="Loading Overlay"
+  assumption="isLoading useState + Suspense + portal"
+  technique="<dialog> + command/commandfor + closedby + URL canonical source"
+  layer="1-2"
+  jsShipped="inline <script> only"
+>
+  <p class="text-muted mb-6 text-sm border-l-2 border-muted pl-3">
+    Full-screen blocking overlay should be reserved for operations where the
+    user must wait (payment, destructive action, export). For data loading,
+    prefer partial indicators or browser-native navigation.
+  </p>
+
+  {
+    status === "complete" || status === "error" ? (
+      <ActionResult status={status} resetHref={pageHref} />
+    ) : (
+      <ActionRunner
+        id="overlay"
+        completeHref={`${pageHref}/complete`}
+        errorHref={`${pageHref}/error`}
+      />
+    )
+  }
+</PatternLayout>

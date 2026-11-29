@@ -1,4 +1,10 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
+
+// Each select sits inside its <label>, so its accessible name also carries
+// the selected option's text ("Delay 1 sec"): match the label's start.
+function setting(page: Page, label: string) {
+  return page.getByLabel(new RegExp(`^${label}`));
+}
 
 test.describe("toast", () => {
   test.beforeEach(async ({ page }) => {
@@ -63,19 +69,26 @@ test.describe("without the script", () => {
     await page.getByRole("button", { name: "Cancel" }).click();
     await expect(page.locator("#overlay")).toBeHidden();
   });
+
+  test("each loading overlay result is a page of its own", async ({ page }) => {
+    for (const status of ["complete", "error"]) {
+      await page.goto(`components/loading-overlay/${status}`);
+      await expect(page.locator(`#state-${status}`)).toBeVisible();
+    }
+  });
 });
 
 test.describe("loading overlay", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("components/loading-overlay");
-    await page.selectOption("#cfg-delay", "300");
-    await page.selectOption("#cfg-after", "overlay");
+    await setting(page, "Delay").selectOption("300");
+    await setting(page, "After completion").selectOption("overlay");
   });
 
   test("the execute button opens the overlay and it reaches a result", async ({
     page,
   }) => {
-    await page.selectOption("#cfg-result", "success");
+    await setting(page, "Result").selectOption("success");
     await page.getByRole("button", { name: "Execute Action" }).click();
 
     const overlay = page.locator("#overlay");
@@ -86,7 +99,7 @@ test.describe("loading overlay", () => {
   });
 
   test("the overlay refuses Escape while it is up", async ({ page }) => {
-    await page.selectOption("#cfg-delay", "3000");
+    await setting(page, "Delay").selectOption("3000");
     await page.getByRole("button", { name: "Execute Action" }).click();
     await expect(page.locator("#overlay")).toBeVisible();
     await page.keyboard.press("Escape");
@@ -94,7 +107,7 @@ test.describe("loading overlay", () => {
   });
 
   test("the overlay refuses a click outside it", async ({ page }) => {
-    await page.selectOption("#cfg-delay", "3000");
+    await setting(page, "Delay").selectOption("3000");
     await page.getByRole("button", { name: "Execute Action" }).click();
     await expect(page.locator("#overlay")).toBeVisible();
     await page.mouse.click(4, 4);
@@ -102,29 +115,31 @@ test.describe("loading overlay", () => {
   });
 
   test("the result's close button dismisses the overlay", async ({ page }) => {
-    await page.selectOption("#cfg-result", "success");
+    await setting(page, "Result").selectOption("success");
     await page.getByRole("button", { name: "Execute Action" }).click();
     await page.getByRole("button", { name: "Close" }).click();
     await expect(page.locator("#overlay")).toBeHidden();
   });
 
   test("the error path reaches its own dismiss control", async ({ page }) => {
-    await page.selectOption("#cfg-result", "error");
+    await setting(page, "Result").selectOption("error");
     await page.getByRole("button", { name: "Execute Action" }).click();
     await expect(page.locator("#overlay-error")).toBeVisible();
     await page.getByRole("button", { name: "Dismiss" }).click();
     await expect(page.locator("#overlay")).toBeHidden();
   });
 
-  test("navigating on completion lands on a real page carrying the status", async ({
+  test("navigating on completion lands on the result's own page", async ({
     page,
   }) => {
-    await page.selectOption("#cfg-after", "navigate");
-    await page.selectOption("#cfg-result", "success");
+    await setting(page, "After completion").selectOption("navigate");
+    await setting(page, "Result").selectOption("success");
     await page.getByRole("button", { name: "Execute Action" }).click();
 
-    await page.waitForURL(/\?status=complete/);
+    await page.waitForURL(/\/components\/loading-overlay\/complete$/);
     await expect(page.locator("#state-complete")).toBeVisible();
-    await expect(page.locator("#state-idle")).toBeHidden();
+    await expect(
+      page.getByRole("heading", { name: "Action Settings" }),
+    ).toHaveCount(0);
   });
 });

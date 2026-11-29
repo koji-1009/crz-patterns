@@ -1,0 +1,52 @@
+---
+interface Props {
+  action: string;
+  storageKey: string;
+}
+const { action, storageKey } = Astro.props;
+---
+
+<!-- The form's action is the next step, so "Next" still navigates if the
+     script fails. Inputs carry no `name`, so that fallback GET puts no
+     personal data in the URL; the script stores each `data-field` input
+     instead. -->
+<form
+  action={action}
+  data-step-form
+  data-storage-key={storageKey}
+  class="grid gap-4 max-w-[400px]"
+>
+  <slot />
+</form>
+
+<script>
+  // Runs once for every instance. Each form merges its own fields into the
+  // stored record, so a later step keeps what an earlier one saved.
+  document
+    .querySelectorAll<HTMLFormElement>("form[data-step-form]")
+    .forEach((form) => {
+      const key = form.dataset.storageKey;
+      if (!key) return;
+      const fields = form.querySelectorAll<HTMLInputElement>("input[data-field]");
+
+      const saved = sessionStorage.getItem(key);
+      if (saved) {
+        const data: Record<string, unknown> = JSON.parse(saved);
+        for (const el of fields) {
+          const value = data[el.dataset.field ?? ""];
+          if (typeof value === "string") el.value = value;
+        }
+      }
+
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const current = sessionStorage.getItem(key);
+        const data: Record<string, unknown> = current ? JSON.parse(current) : {};
+        for (const el of fields) {
+          if (el.dataset.field) data[el.dataset.field] = el.value;
+        }
+        sessionStorage.setItem(key, JSON.stringify(data));
+        window.location.assign(form.action);
+      });
+    });
+</script>

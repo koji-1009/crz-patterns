@@ -9,8 +9,8 @@ const { status, resetHref } = Astro.props;
 const ok = status === "complete";
 ---
 
-<!-- Rendered hidden; the page script reveals the one ?status= names -->
-<div id={`state-${status}`} hidden>
+<!-- Rendered at build time on the page whose path names this status -->
+<div id={`state-${status}`}>
   <div
     class:list={[
       "p-6 rounded-md max-w-[400px]",
@@ -31,7 +31,8 @@ const ok = status === "complete";
         ok
           ? "The action has been processed."
           : "An error occurred during processing."
-      } This state is derived from <code>?status={status}</code> in the URL.
+      } This state is the page at <code>loading-overlay/{status}</code> — the
+      URL path itself.
     </p>
     {
       ok && (

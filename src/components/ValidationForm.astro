@@ -1,9 +1,20 @@
 ---
 import FormField from "./FormField.astro";
 import PrimaryButton from "./PrimaryButton.astro";
+
+interface Props {
+  id: string;
+}
+const { id } = Astro.props;
+const successId = `${id}-success`;
 ---
 
-<form id="validation-form" class="grid gap-4 max-w-[400px]">
+<form
+  id={`${id}-form`}
+  data-validation-form
+  data-success={successId}
+  class="grid gap-4 max-w-[400px]"
+>
   <FormField
     label="Name (required)"
     hint="Any text, cannot be empty"
@@ -42,7 +53,7 @@ import PrimaryButton from "./PrimaryButton.astro";
      screen readers announce the message when it appears. -->
 <div role="status">
   <div
-    id="validation-success"
+    id={successId}
     hidden
     class="mt-4 p-3 bg-success/10 border border-success rounded-sm text-success max-w-[400px] animate-fade-in-out"
   >
@@ -51,23 +62,22 @@ import PrimaryButton from "./PrimaryButton.astro";
 </div>
 
 <script>
-  document.addEventListener("DOMContentLoaded", () => {
-    const form = document.getElementById(
-      "validation-form",
-    ) as HTMLFormElement | null;
-    const success = document.getElementById(
-      "validation-success",
-    ) as HTMLElement | null;
-    if (!form || !success) return;
-    form.addEventListener("submit", (e) => {
-      e.preventDefault();
-      // Hiding and re-showing restarts the CSS animation from its first frame
-      success.hidden = true;
-      void success.offsetWidth;
-      success.hidden = false;
-      setTimeout(() => {
+  // Runs once for every instance; each form reveals its own message.
+  document
+    .querySelectorAll<HTMLFormElement>("form[data-validation-form]")
+    .forEach((form) => {
+      const successId = form.dataset.success;
+      const success = successId ? document.getElementById(successId) : null;
+      if (!success) return;
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        // Hiding and re-showing restarts the CSS animation from its first frame
         success.hidden = true;
-      }, 3000);
+        void success.offsetWidth;
+        success.hidden = false;
+        setTimeout(() => {
+          success.hidden = true;
+        }, 3000);
+      });
     });
-  });
 </script>

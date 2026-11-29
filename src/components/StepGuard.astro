@@ -1,0 +1,27 @@
+---
+interface Props {
+  storageKey: string;
+  restartHref: string;
+}
+const { storageKey, restartHref } = Astro.props;
+---
+
+<!-- A later step needs what the earlier ones stored. With nothing stored
+     (a direct link, a new tab), the script sends the user back to the start. -->
+<span
+  hidden
+  data-step-guard
+  data-storage-key={storageKey}
+  data-restart-href={restartHref}></span>
+
+<script>
+  for (const guard of document.querySelectorAll<HTMLElement>(
+    "[data-step-guard]",
+  )) {
+    const { storageKey, restartHref } = guard.dataset;
+    if (storageKey && restartHref && !sessionStorage.getItem(storageKey)) {
+      window.location.assign(restartHref);
+      break;
+    }
+  }
+</script>
