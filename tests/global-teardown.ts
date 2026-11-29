@@ -5,7 +5,7 @@ import { PID_FILE } from "./preview";
 
 export default async function globalTeardown() {
   // Covers the daemonised server.
-  spawnSync("npx", ["astro", "preview", "stop"], { stdio: "ignore" });
+  spawnSync("pnpm", ["exec", "astro", "preview", "stop"], { stdio: "ignore" });
 
   // Covers a server that stayed in the foreground instead.
   if (existsSync(PID_FILE)) {

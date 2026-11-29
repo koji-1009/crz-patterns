@@ -53,8 +53,8 @@ Every pattern in this catalog has a stated "SPA assumption" — the library or f
 ## Development
 
 ```bash
-npm install
-npm run dev
+pnpm install
+pnpm dev
 ```
 
 ## Related
