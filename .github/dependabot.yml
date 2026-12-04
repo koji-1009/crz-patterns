@@ -11,10 +11,19 @@ updates:
       astro:
         patterns:
           - "astro"
+          - "@astrojs/*"
       tailwind:
         patterns:
           - "tailwindcss"
           - "@tailwindcss/*"
+      playwright:
+        patterns:
+          - "playwright"
+          - "@playwright/*"
+      vitest:
+        patterns:
+          - "vitest"
+          - "@vitest/*"
   - package-ecosystem: github-actions
     directory: /
     schedule:
