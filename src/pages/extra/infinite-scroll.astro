@@ -2,7 +2,7 @@
 import InfiniteFeed from "../../features/feed/components/InfiniteFeed.astro";
 import PatternLayout from "../../shared/layout/PatternLayout.astro";
 
-const base = import.meta.env.BASE_URL;
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 ---
 
 <PatternLayout
@@ -19,12 +19,11 @@ const base = import.meta.env.BASE_URL;
     build-time JSON fade into already-reserved space instead of shifting
     layout. The URL never changes: reload starts over, and without JavaScript
     nothing past the first chunk is reachable. That is the feed pattern's
-    inherent trade-off, not an implementation shortcut. Each row uses
-    <code>content-visibility: auto</code>, so off-screen rows skip layout and
+    inherent trade-off, not an implementation shortcut. Each row uses <code>content-visibility: auto</code>, so off-screen rows skip layout and
     paint.
   </p>
   <p class="mt-4">
-    <a href={`${base}extra/seamless-paging/1`}
+    <a href={`${base}/extra/seamless-paging/1/`}
       >Compare: Seamless Pagination →</a
     >
   </p>

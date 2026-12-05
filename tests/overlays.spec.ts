@@ -136,7 +136,7 @@ test.describe("loading overlay", () => {
     await setting(page, "Result").selectOption("success");
     await page.getByRole("button", { name: "Execute Action" }).click();
 
-    await page.waitForURL(/\/components\/loading-overlay\/complete$/);
+    await page.waitForURL(/\/components\/loading-overlay\/complete\/$/);
     await expect(page.locator("#state-complete")).toBeVisible();
     await expect(
       page.getByRole("heading", { name: "Action Settings" }),
