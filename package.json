@@ -20,10 +20,10 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "@playwright/test": "^1.65.1",
+    "@playwright/test": "^1.65.2",
     "@types/node": "^26.6.7",
     "@vitest/browser-playwright": "^5.1.2",
-    "playwright": "^1.65.1",
+    "playwright": "^1.65.2",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
   }
