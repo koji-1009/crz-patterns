@@ -15,8 +15,8 @@ export function getStaticPaths() {
 }
 
 const { status } = Astro.params;
-const base = import.meta.env.BASE_URL;
-const pageHref = `${base}components/loading-overlay`;
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const pageHref = `${base}/components/loading-overlay/`;
 ---
 
 <PatternLayout
@@ -38,8 +38,8 @@ const pageHref = `${base}components/loading-overlay`;
     ) : (
       <ActionRunner
         id="overlay"
-        completeHref={`${pageHref}/complete`}
-        errorHref={`${pageHref}/error`}
+        completeHref={`${pageHref}complete/`}
+        errorHref={`${pageHref}error/`}
       />
     )
   }

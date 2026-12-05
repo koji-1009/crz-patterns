@@ -25,7 +25,7 @@ Every pattern in this catalog has a stated "SPA assumption" — the library or f
 | Carousel          | Swiper.js                            | CSS `scroll-snap-type`               |
 | Lightbox          | react-lightbox                       | `<dialog>` + `command`/`commandfor`  |
 | Hamburger Menu    | useState + toggle + click-outside    | `<details>` + container query        |
-| Dark Mode         | ThemeProvider + Context              | CSS `light-dark()` + `color-scheme` + custom command (`--toggle-theme`) + localStorage |
+| Dark Mode         | ThemeProvider + Context              | CSS `light-dark()` + `color-scheme` (`prefers-color-scheme`) |
 | Loading Overlay   | isLoading useState + Suspense        | `<dialog>` + `closedby` + URL state  |
 | Drag & Drop       | dnd-kit / react-beautiful-dnd        | HTML5 Drag and Drop API              |
 | Clipboard         | useState + useRef                    | Custom command (`--copy`) + `navigator.clipboard` |
@@ -37,12 +37,11 @@ Every pattern in this catalog has a stated "SPA assumption" — the library or f
 * **Zero islands** — No React, Vue, or Svelte. All interactivity via `<script>` + CSS
 * **URL as canonical source** — Tabs and the loading overlay's result each live at their own prerendered URL path; no script reads the query string back
 * **sessionStorage for drafts** — Multi-step form and draft persistence
-* **localStorage for preferences** — Dark mode only
 * **Popover API / `<dialog>`** — Top layer for overlays, no `z-index` hacks
 * **Declarative invocation** — `command` / `commandfor` bind a button to its dialog or popover in markup. The binding exists as soon as the element is parsed, so no click is lost waiting for a listener. `closedby="any"` gives light dismiss and `closedby="none"` refuses Esc, both without a `cancel` handler. Where a script still runs, it listens on the target and reads `event.source` — the browser owns the invocation, the script only owns what happens next
 * **CSS animations at Layer 2** — `@starting-style`, `interpolate-size`, `::details-content`
-* **Native view transitions** — CSS `@view-transition { navigation: auto }` for cross-document page transitions, no client-side router. An inline `<head>` script pins a stored theme (`.light` / `.dark`) on every page load, so preference survives navigation with no swap hook
-* **Theme is CSS-first** — every color token is a `light-dark()` pair resolved by `color-scheme`, so the OS preference applies with JavaScript off. Filled surfaces pair with `on-*` text tokens (`text-on-primary`) for contrast in both themes
+* **Native view transitions** — CSS `@view-transition { navigation: auto }` for cross-document page transitions, no client-side router
+* **Theme is CSS-only** — every color token is a `light-dark()` pair resolved by `color-scheme`, so the OS preference applies with JavaScript off. Every page is prerendered, so there is no manual toggle: a toggle stores the choice in a cookie that only an on-demand layout can read. Filled surfaces pair with `on-*` text tokens (`text-on-primary`) for contrast in both themes
 
 ## Tech Stack
 

@@ -6,45 +6,32 @@ import PatternLayout from "../../shared/layout/PatternLayout.astro";
 <PatternLayout
   title="Dark Mode"
   assumption="ThemeProvider + Context + useState"
-  technique="CSS light-dark() + color-scheme + custom command (--toggle-theme) + localStorage"
-  layer="1-2"
-  jsShipped="inline <script> only"
+  technique="CSS light-dark() + color-scheme (prefers-color-scheme)"
+  layer="2"
+  jsShipped="0 KB"
 >
   <p class="mb-4">
-    Use the <strong>Dark / Light</strong> button in the top-right corner. The preference
-    persists across all pages via <code>localStorage</code>.
+    Switch your OS between light and dark, or emulate <code>prefers-color-scheme</code> in your browser's developer tools. Every page follows it, with JavaScript on or off.
   </p>
 
   <h3 class="mb-4">How It Works</h3>
   <ol class="pl-6 list-decimal mb-6 space-y-1">
     <li>
-      Every color token in <code>@theme</code> is a <code>light-dark()</code> pair,
-      resolved by <code>color-scheme</code> on <code>&lt;html&gt;</code>
+      Every color token in <code>@theme</code> is a <code>light-dark()</code> pair, resolved by <code>color-scheme</code> on <code>&lt;html&gt;</code>
     </li>
     <li>
-      With nothing stored, <code>color-scheme: light dark</code> follows <code
-        >prefers-color-scheme</code
-      > — no script involved, so it works with JavaScript off
+      <code>color-scheme: light dark</code> follows <code>prefers-color-scheme</code> — no script involved
     </li>
     <li>
-      Inline <code>&lt;script&gt;</code> in <code>&lt;head&gt;</code> reads <code
-        >localStorage</code
-      > before paint and pins <code>.light</code> or <code>.dark</code> — no flash
-    </li>
-    <li>
-      The button sends a <code>--toggle-theme</code> command to <code
-        >&lt;html&gt;</code
-      >; its label switches through the <code>dark:</code> variant, not script
+      Components only reference tokens; none of them knows which theme is active
     </li>
   </ol>
 
   <h3 class="mb-4">Sample Content</h3>
   <ColorSamples />
 
-  <!--
-    Demo note: This uses localStorage + JS class toggle.
-    Production CRZ pattern: store preference in a cookie, read server-side
-    in Layout frontmatter, and render <html data-theme={theme}> during SSR.
-    See Sieve skill "Dark Mode" section for the cookie-based approach.
-  -->
+  <h3 class="mt-8 mb-4">Why There Is No Toggle</h3>
+  <p class="mb-4">
+    Every page in this catalog is prerendered, so no request reaches a server that could read a saved choice. A manual toggle stores the choice in a cookie, and the layout that reads it renders on demand. A prerendered page follows <code>prefers-color-scheme</code> only and carries no toggle — it could not show the saved choice.
+  </p>
 </PatternLayout>

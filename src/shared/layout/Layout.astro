@@ -9,22 +9,11 @@ interface Props {
 const { title } = Astro.props;
 ---
 
-<html lang="en" id="theme-root">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
-    <script is:inline>
-      /* With no stored preference the CSS follows prefers-color-scheme on its
-         own; this only pins a theme the user chose before paint. */
-      (function () {
-        try {
-          var s = localStorage.getItem("theme-preference");
-          if (s === "dark" || s === "light")
-            document.documentElement.classList.add(s);
-        } catch (e) {}
-      })();
-    </script>
   </head>
   <body class="bg-bg text-foreground">
     <SiteHeader />
@@ -67,26 +56,6 @@ const { title } = Astro.props;
               });
             }
           });
-        });
-      })();
-    </script>
-    <script is:inline>
-      /* The button's label is CSS (the `dark:` variant); this listener on the
-         command target only flips the pinned theme and stores it. */
-      (function () {
-        var root = document.documentElement;
-        root.addEventListener("command", function (e) {
-          if (e.command !== "--toggle-theme") return;
-          var dark =
-            root.classList.contains("dark") ||
-            (!root.classList.contains("light") &&
-              window.matchMedia("(prefers-color-scheme: dark)").matches);
-          var next = dark ? "light" : "dark";
-          root.classList.remove("light", "dark");
-          root.classList.add(next);
-          try {
-            localStorage.setItem("theme-preference", next);
-          } catch (err) {}
         });
       })();
     </script>

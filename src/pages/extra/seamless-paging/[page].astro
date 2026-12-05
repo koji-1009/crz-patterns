@@ -11,9 +11,9 @@ export function getStaticPaths() {
 
 const page = Number(Astro.params.page);
 const items = feedPage(page);
-const base = import.meta.env.BASE_URL;
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 const nextHref =
-  page < TOTAL_PAGES ? `${base}extra/seamless-paging/${page + 1}` : null;
+  page < TOTAL_PAGES ? `${base}/extra/seamless-paging/${page + 1}/` : null;
 ---
 
 <PatternLayout
@@ -38,7 +38,7 @@ const nextHref =
     the full crumple zone.
   </p>
   <p class="mt-4">
-    <a href={`${base}extra/infinite-scroll`}
+    <a href={`${base}/extra/infinite-scroll/`}
       >Compare: Infinite Scroll (Feed) →</a
     >
   </p>

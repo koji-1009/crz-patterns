@@ -14,7 +14,7 @@ test.describe("draft persistence", () => {
     const form = page.locator("#draft-form");
     await expect(form).toHaveAttribute("method", "get");
     const action = await form.getAttribute("action");
-    expect(action).toBe("/crz-patterns/forms/draft");
+    expect(action).toBe("/crz-patterns/forms/draft/");
   });
 
   test("submitting lands on a real page, not a 404", async ({ page }) => {
@@ -36,7 +36,7 @@ test.describe("draft persistence", () => {
     await page.fill("#draft-email", "ada@example.com");
     await page.getByRole("button", { name: "Submit" }).click();
     // An empty GET submission still leaves the "?" behind
-    await page.waitForURL(/\/crz-patterns\/forms\/draft\?/);
+    await page.waitForURL(/\/crz-patterns\/forms\/draft\/\?/);
 
     expect(new URL(page.url()).search).toBe("");
   });
@@ -112,7 +112,7 @@ test.describe("multi-step form", () => {
       page,
     }) => {
       await page.goto(`forms/multi-step/${step}`);
-      await page.waitForURL(/step1$/);
+      await page.waitForURL(/step1\/$/);
     });
   }
 });

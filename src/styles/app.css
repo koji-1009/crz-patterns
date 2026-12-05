@@ -7,19 +7,8 @@
    None of them is used as a class. */
 @source not inline("container inline static transition visible");
 
-/* Theme follows the OS through `color-scheme` with no script. A stored
-   preference pins it by adding `.light` or `.dark` to <html>. */
-@custom-variant dark {
-  &:where(.dark, .dark *) {
-    @slot;
-  }
-  @media (prefers-color-scheme: dark) {
-    &:where(:root:not(.light), :root:not(.light) *) {
-      @slot;
-    }
-  }
-}
-
+/* Theme follows the OS through `color-scheme` with no script: every page is
+   prerendered, so there is no manual toggle (sieve: Dark Mode). */
 @theme {
   /* Color — semantic, light-dark(light, dark) */
   --color-bg: light-dark(#fafafa, #111111);
