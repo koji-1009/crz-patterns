@@ -16,7 +16,7 @@ test.beforeEach(async ({ page }) => {
       body: stub(w, h),
     });
   });
-  await page.goto("components/lightbox");
+  await page.goto("components/lightbox/");
 });
 
 test("a thumbnail opens the lightbox with that thumbnail's image", async ({

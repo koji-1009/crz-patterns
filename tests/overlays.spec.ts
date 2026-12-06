@@ -8,7 +8,7 @@ function setting(page: Page, label: string) {
 
 test.describe("toast", () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto("components/toast");
+    await page.goto("components/toast/");
   });
 
   test("each button shows its own toast through the command event", async ({
@@ -53,7 +53,7 @@ test.describe("without the script", () => {
   test.use({ javaScriptEnabled: false });
 
   test("the toast opens with a message and closes again", async ({ page }) => {
-    await page.goto("components/toast");
+    await page.goto("components/toast/");
     await page.getByRole("button", { name: "Error" }).click();
     const toast = page.locator("#toast");
     await expect(toast).toBeVisible();
@@ -63,7 +63,7 @@ test.describe("without the script", () => {
   });
 
   test("the loading overlay can be left", async ({ page }) => {
-    await page.goto("components/loading-overlay");
+    await page.goto("components/loading-overlay/");
     await page.getByRole("button", { name: "Execute Action" }).click();
     await expect(page.locator("#overlay")).toBeVisible();
     await page.getByRole("button", { name: "Cancel" }).click();
@@ -72,7 +72,7 @@ test.describe("without the script", () => {
 
   test("each loading overlay result is a page of its own", async ({ page }) => {
     for (const status of ["complete", "error"]) {
-      await page.goto(`components/loading-overlay/${status}`);
+      await page.goto(`components/loading-overlay/${status}/`);
       await expect(page.locator(`#state-${status}`)).toBeVisible();
     }
   });
@@ -80,7 +80,7 @@ test.describe("without the script", () => {
 
 test.describe("loading overlay", () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto("components/loading-overlay");
+    await page.goto("components/loading-overlay/");
     await setting(page, "Delay").selectOption("300");
     await setting(page, "After completion").selectOption("overlay");
   });
@@ -136,7 +136,7 @@ test.describe("loading overlay", () => {
     await setting(page, "Result").selectOption("success");
     await page.getByRole("button", { name: "Execute Action" }).click();
 
-    await page.waitForURL(/\/components\/loading-overlay\/complete$/);
+    await page.waitForURL(/\/components\/loading-overlay\/complete\/$/);
     await expect(page.locator("#state-complete")).toBeVisible();
     await expect(
       page.getByRole("heading", { name: "Action Settings" }),

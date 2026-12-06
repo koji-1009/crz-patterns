@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("interaction/clipboard");
+  await page.goto("interaction/clipboard/");
 });
 
 // Locate by class, not by accessible name: the name is what the click

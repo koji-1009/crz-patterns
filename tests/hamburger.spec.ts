@@ -5,7 +5,7 @@ import { test, expect } from "@playwright/test";
 test.use({ viewport: { width: 390, height: 780 } });
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("components/hamburger");
+  await page.goto("components/hamburger/");
 });
 
 test("both previews show the hamburger at phone width", async ({ page }) => {

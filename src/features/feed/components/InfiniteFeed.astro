@@ -4,12 +4,10 @@ import FeedItem from "./FeedItem.astro";
 import { feedPage, PAGE_SIZE, TOTAL_PAGES } from "../data/feed";
 
 const firstChunk = feedPage(1);
-const base = import.meta.env.BASE_URL;
 ---
 
 <div
   data-infinite-feed
-  data-endpoint={`${base}extra/infinite-scroll/feed/`}
   data-next-page="2"
   data-total-pages={TOTAL_PAGES}
   data-page-size={PAGE_SIZE}
@@ -43,6 +41,8 @@ const base = import.meta.env.BASE_URL;
 </div>
 
 <script>
+  import { file } from "../../../shared/lib/route";
+
   // Runs once for every instance; each feed keeps its own observer and
   // paging state.
   document
@@ -69,7 +69,6 @@ const base = import.meta.env.BASE_URL;
       let nextPage = Number(root.dataset.nextPage);
       const totalPages = Number(root.dataset.totalPages);
       const pageSize = Number(root.dataset.pageSize);
-      const endpoint = root.dataset.endpoint ?? "";
       let skeletons: HTMLLIElement[] = [];
       let loading = false;
 
@@ -125,7 +124,9 @@ const base = import.meta.env.BASE_URL;
         if (loading) return;
         loading = true;
         try {
-          const res = await fetch(`${endpoint}${nextPage}.json`);
+          const res = await fetch(
+            file(["extra", "infinite-scroll", "feed", `${nextPage}.json`]),
+          );
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const items: { title: string; body: string; seed: string }[] =
             await res.json();

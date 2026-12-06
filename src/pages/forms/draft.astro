@@ -2,7 +2,7 @@
 import DraftForm from "../../features/draft/components/DraftForm.astro";
 import { DRAFT_KEY } from "../../features/draft/storage";
 import PatternLayout from "../../shared/layout/PatternLayout.astro";
-const base = import.meta.env.BASE_URL;
+import { route } from "../../shared/lib/route";
 ---
 
 <PatternLayout
@@ -12,6 +12,6 @@ const base = import.meta.env.BASE_URL;
   layer="1"
   jsShipped="inline <script> only"
 >
-  <DraftForm id="draft" action={`${base}forms/draft`} storageKey={DRAFT_KEY} />
-  <p class="mt-4"><a href={`${base}forms/draft-away`}>Navigate away →</a></p>
+  <DraftForm id="draft" action={route(["forms", "draft"])} storageKey={DRAFT_KEY} />
+  <p class="mt-4"><a href={route(["forms", "draft-away"])}>Navigate away →</a></p>
 </PatternLayout>

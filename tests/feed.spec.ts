@@ -5,7 +5,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("scrolling the feed loads the next chunk", async ({ page }) => {
-  await page.goto("extra/infinite-scroll");
+  await page.goto("extra/infinite-scroll/");
   const box = page.locator("[data-feed-box]");
   await expect(box.getByText("Mountains #1", { exact: true })).toBeVisible();
 

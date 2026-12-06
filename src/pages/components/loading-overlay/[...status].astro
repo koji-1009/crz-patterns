@@ -2,6 +2,7 @@
 import ActionResult from "../../../features/loading-overlay/components/ActionResult.astro";
 import ActionRunner from "../../../features/loading-overlay/components/ActionRunner.astro";
 import PatternLayout from "../../../shared/layout/PatternLayout.astro";
+import { route } from "../../../shared/lib/route";
 
 // The result is a path segment, not a query param: each state is its own
 // prerendered page, so the URL stays the canonical source with no script
@@ -15,8 +16,7 @@ export function getStaticPaths() {
 }
 
 const { status } = Astro.params;
-const base = import.meta.env.BASE_URL;
-const pageHref = `${base}components/loading-overlay`;
+const page = ["components", "loading-overlay"];
 ---
 
 <PatternLayout
@@ -34,12 +34,12 @@ const pageHref = `${base}components/loading-overlay`;
 
   {
     status === "complete" || status === "error" ? (
-      <ActionResult status={status} resetHref={pageHref} />
+      <ActionResult status={status} resetHref={route(page)} />
     ) : (
       <ActionRunner
         id="overlay"
-        completeHref={`${pageHref}/complete`}
-        errorHref={`${pageHref}/error`}
+        completeHref={route([...page, "complete"])}
+        errorHref={route([...page, "error"])}
       />
     )
   }

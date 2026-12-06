@@ -2,6 +2,7 @@
 import PagedList from "../../../features/feed/components/PagedList.astro";
 import { feedPage, TOTAL_PAGES } from "../../../features/feed/data/feed";
 import PatternLayout from "../../../shared/layout/PatternLayout.astro";
+import { route } from "../../../shared/lib/route";
 
 export function getStaticPaths() {
   return Array.from({ length: TOTAL_PAGES }, (_, i) => ({
@@ -11,9 +12,8 @@ export function getStaticPaths() {
 
 const page = Number(Astro.params.page);
 const items = feedPage(page);
-const base = import.meta.env.BASE_URL;
 const nextHref =
-  page < TOTAL_PAGES ? `${base}extra/seamless-paging/${page + 1}` : null;
+  page < TOTAL_PAGES ? route(["extra", "seamless-paging", String(page + 1)]) : null;
 ---
 
 <PatternLayout
@@ -38,7 +38,7 @@ const nextHref =
     the full crumple zone.
   </p>
   <p class="mt-4">
-    <a href={`${base}extra/infinite-scroll`}
+    <a href={route(["extra", "infinite-scroll"])}
       >Compare: Infinite Scroll (Feed) →</a
     >
   </p>

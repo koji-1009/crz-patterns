@@ -12,8 +12,8 @@ const { id, action, storageKey } = Astro.props;
 ---
 
 <!-- GET back to this page, not POST: GitHub Pages serves static files and
-     has nothing to accept a POST. The action must carry BASE_URL, or the
-     submit leaves the site root and 404s. Inputs carry no `name`, so the GET
+     has nothing to accept a POST. The action must carry base (route()), or
+     the submit leaves the site root and 404s. Inputs carry no `name`, so the GET
      puts no personal data in the URL; the draft is keyed by id instead. -->
 <form
   id={`${id}-form`}
