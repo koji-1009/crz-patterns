@@ -1,8 +1,7 @@
 ---
 import InfiniteFeed from "../../features/feed/components/InfiniteFeed.astro";
 import PatternLayout from "../../shared/layout/PatternLayout.astro";
-
-const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+import { route } from "../../shared/lib/route";
 ---
 
 <PatternLayout
@@ -23,7 +22,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
     paint.
   </p>
   <p class="mt-4">
-    <a href={`${base}/extra/seamless-paging/1/`}
+    <a href={route(["extra", "seamless-paging", "1"])}
       >Compare: Seamless Pagination →</a
     >
   </p>

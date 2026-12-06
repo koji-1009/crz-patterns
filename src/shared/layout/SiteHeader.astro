@@ -1,5 +1,5 @@
 ---
-const base = import.meta.env.BASE_URL;
+import { route } from "../lib/route";
 ---
 
 <!-- No theme toggle: every page is prerendered, so the theme follows
@@ -8,7 +8,7 @@ const base = import.meta.env.BASE_URL;
   class="sticky top-0 z-10 bg-bg px-4 py-4 mb-6 border-b border-border flex items-center justify-between"
 >
   <a
-    href={base}
+    href={route([])}
     class="text-lg font-bold text-foreground no-underline hover:text-primary"
     >CRZ Patterns</a
   >

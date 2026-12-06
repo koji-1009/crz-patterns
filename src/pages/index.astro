@@ -1,6 +1,7 @@
 ---
 import CatalogSection from "../features/catalog/components/CatalogSection.astro";
 import Layout from "../shared/layout/Layout.astro";
+import { route } from "../shared/lib/route";
 
 const SCRIPT = "inline <script> only";
 
@@ -8,43 +9,43 @@ const sections = [
   {
     title: "Forms & Input",
     patterns: [
-      { name: "Draft Persistence", path: "forms/draft", meta: `Layer 1 / ${SCRIPT}` },
-      { name: "Input Validation", path: "forms/validation", meta: `Layer 1 / ${SCRIPT}` },
-      { name: "Multi-step Form", path: "forms/multi-step/step1", meta: `Layer 1 / ${SCRIPT}` },
+      { name: "Draft Persistence", href: route(["forms", "draft"]), meta: `Layer 1 / ${SCRIPT}` },
+      { name: "Input Validation", href: route(["forms", "validation"]), meta: `Layer 1 / ${SCRIPT}` },
+      { name: "Multi-step Form", href: route(["forms", "multi-step", "step1"]), meta: `Layer 1 / ${SCRIPT}` },
     ],
   },
   {
     title: "Navigation & Views",
     patterns: [
-      { name: "Tabs", path: "navigation/tabs/a", meta: "Layer 1 / 0 KB JS" },
-      { name: "Accordion", path: "navigation/accordion", meta: "Layer 1-2 / 0 KB JS" },
+      { name: "Tabs", href: route(["navigation", "tabs", "a"]), meta: "Layer 1 / 0 KB JS" },
+      { name: "Accordion", href: route(["navigation", "accordion"]), meta: "Layer 1-2 / 0 KB JS" },
     ],
   },
   {
     title: "UI Components",
     patterns: [
-      { name: "Dialog", path: "components/dialog", meta: "Layer 1-2 / 0 KB JS" },
-      { name: "Tooltip", path: "components/tooltip", meta: "Layer 1-2 / 0 KB JS" },
-      { name: "Toast Notification", path: "components/toast", meta: `Layer 1-2 / ${SCRIPT}` },
-      { name: "Carousel", path: "components/carousel", meta: "Layer 2 / 0 KB JS" },
-      { name: "Lightbox", path: "components/lightbox", meta: `Layer 1-2 / ${SCRIPT}` },
-      { name: "Hamburger Menu", path: "components/hamburger", meta: "Layer 1-2 / 0 KB JS" },
-      { name: "Dark Mode", path: "components/dark-mode", meta: "Layer 2 / 0 KB JS" },
-      { name: "Loading Overlay", path: "components/loading-overlay", meta: `Layer 1-2 / ${SCRIPT}` },
+      { name: "Dialog", href: route(["components", "dialog"]), meta: "Layer 1-2 / 0 KB JS" },
+      { name: "Tooltip", href: route(["components", "tooltip"]), meta: "Layer 1-2 / 0 KB JS" },
+      { name: "Toast Notification", href: route(["components", "toast"]), meta: `Layer 1-2 / ${SCRIPT}` },
+      { name: "Carousel", href: route(["components", "carousel"]), meta: "Layer 2 / 0 KB JS" },
+      { name: "Lightbox", href: route(["components", "lightbox"]), meta: `Layer 1-2 / ${SCRIPT}` },
+      { name: "Hamburger Menu", href: route(["components", "hamburger"]), meta: "Layer 1-2 / 0 KB JS" },
+      { name: "Dark Mode", href: route(["components", "dark-mode"]), meta: "Layer 2 / 0 KB JS" },
+      { name: "Loading Overlay", href: route(["components", "loading-overlay"]), meta: `Layer 1-2 / ${SCRIPT}` },
     ],
   },
   {
     title: "Interaction",
     patterns: [
-      { name: "Drag & Drop", path: "interaction/drag-drop", meta: `Layer 1 / ${SCRIPT}` },
-      { name: "Clipboard", path: "interaction/clipboard", meta: `Layer 1 / ${SCRIPT}` },
+      { name: "Drag & Drop", href: route(["interaction", "drag-drop"]), meta: `Layer 1 / ${SCRIPT}` },
+      { name: "Clipboard", href: route(["interaction", "clipboard"]), meta: `Layer 1 / ${SCRIPT}` },
     ],
   },
   {
     title: "Extra",
     patterns: [
-      { name: "Infinite Scroll (Feed)", path: "extra/infinite-scroll", meta: `Layer 1-3 / ${SCRIPT}` },
-      { name: "Seamless Pagination", path: "extra/seamless-paging/1", meta: `Layer 1-3 / ${SCRIPT}` },
+      { name: "Infinite Scroll (Feed)", href: route(["extra", "infinite-scroll"]), meta: `Layer 1-3 / ${SCRIPT}` },
+      { name: "Seamless Pagination", href: route(["extra", "seamless-paging", "1"]), meta: `Layer 1-3 / ${SCRIPT}` },
     ],
   },
 ];

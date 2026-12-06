@@ -1,7 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("components/dialog");
+  await page.goto("components/dialog/");
 });
 
 const dismissible = (page: Page) => page.locator("#dialog-dismissible");
@@ -152,7 +152,7 @@ test("the fallback closes the dialog where closedby is unsupported", async ({
     delete (HTMLDialogElement.prototype as unknown as Record<string, unknown>)
       .closedBy;
   });
-  await page.goto("components/dialog");
+  await page.goto("components/dialog/");
 
   await page.getByRole("button", { name: "Dismissible Dialog" }).click();
   await expect(dismissible(page)).toBeVisible();
@@ -182,7 +182,7 @@ test("the fallback refuses close requests for closedby=none", async ({
     delete (HTMLDialogElement.prototype as unknown as Record<string, unknown>)
       .closedBy;
   });
-  await page.goto("components/dialog");
+  await page.goto("components/dialog/");
 
   await page.getByRole("button", { name: "Persistent Dialog" }).click();
   await expect(persistent(page)).toBeVisible();

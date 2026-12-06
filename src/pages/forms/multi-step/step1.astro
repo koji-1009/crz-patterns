@@ -4,7 +4,7 @@ import { MULTI_STEP_KEY } from "../../../features/multi-step/storage";
 import FormField from "../../../shared/components/FormField.astro";
 import PrimaryButton from "../../../shared/components/PrimaryButton.astro";
 import PatternLayout from "../../../shared/layout/PatternLayout.astro";
-const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+import { route } from "../../../shared/lib/route";
 ---
 
 <PatternLayout
@@ -16,7 +16,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 >
   <p class="text-muted mb-4">Step 1: Basic Info</p>
   <StepForm
-    action={`${base}/forms/multi-step/step2/`}
+    action={route(["forms", "multi-step", "step2"])}
     storageKey={MULTI_STEP_KEY}
   >
     <FormField

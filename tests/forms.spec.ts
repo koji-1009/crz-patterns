@@ -1,8 +1,9 @@
 import { test, expect } from "@playwright/test";
+import { ROOT } from "./preview";
 
 test.describe("draft persistence", () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto("forms/draft");
+    await page.goto("forms/draft/");
   });
 
   // Reported: submitting navigated to a page that does not exist. The action
@@ -70,7 +71,7 @@ test.describe("multi-step form", () => {
   test("submitting announces the result and moves focus to it", async ({
     page,
   }) => {
-    await page.goto("forms/multi-step/step1");
+    await page.goto("forms/multi-step/step1/");
     await page.getByRole("button", { name: /Next/ }).click();
     await page.waitForURL(/step2/);
     await page.getByRole("button", { name: /Next/ }).click();
@@ -83,7 +84,7 @@ test.describe("multi-step form", () => {
   });
 
   test("what each step stores reaches the later steps", async ({ page }) => {
-    await page.goto("forms/multi-step/step1");
+    await page.goto("forms/multi-step/step1/");
     await page.getByLabel("Name").fill("Ada Lovelace");
     await page.getByRole("button", { name: /Next/ }).click();
     await page.waitForURL(/step2/);
@@ -98,7 +99,7 @@ test.describe("multi-step form", () => {
   });
 
   test("going back restores what an earlier step stored", async ({ page }) => {
-    await page.goto("forms/multi-step/step1");
+    await page.goto("forms/multi-step/step1/");
     await page.getByLabel("Name").fill("Grace Hopper");
     await page.getByRole("button", { name: /Next/ }).click();
     await page.waitForURL(/step2/);
@@ -111,7 +112,7 @@ test.describe("multi-step form", () => {
     test(`${step} opened with nothing stored sends the user to step 1`, async ({
       page,
     }) => {
-      await page.goto(`forms/multi-step/${step}`);
+      await page.goto(`forms/multi-step/${step}/`);
       await page.waitForURL(/step1\/$/);
     });
   }
@@ -121,7 +122,7 @@ test.describe("multi-step form without the script", () => {
   test.use({ javaScriptEnabled: false });
 
   test("the confirmation labels are part of the page", async ({ page }) => {
-    await page.goto("forms/multi-step/step3");
+    await page.goto("forms/multi-step/step3/");
     const list = page.locator("[data-confirm-list]");
     for (const label of ["Name:", "Email:", "Address:", "Phone:"]) {
       await expect(list).toContainText(label);
@@ -131,12 +132,12 @@ test.describe("multi-step form without the script", () => {
 
 test.describe("draft status on another page", () => {
   test("reports when nothing is stored", async ({ page }) => {
-    await page.goto("forms/draft-away");
+    await page.goto("forms/draft-away/");
     await expect(page.getByText("No draft found.")).toBeVisible();
   });
 
   test("counts the fields a draft holds", async ({ page }) => {
-    await page.goto("forms/draft");
+    await page.goto("forms/draft/");
     await page.fill("#draft-name", "Ada");
     await page.fill("#draft-message", "hello");
     await page.getByRole("link", { name: /Navigate away/ }).click();
@@ -146,7 +147,7 @@ test.describe("draft status on another page", () => {
 
 test.describe("input validation", () => {
   test("the success message sits in a live region", async ({ page }) => {
-    await page.goto("forms/validation");
+    await page.goto("forms/validation/");
     await page.fill('input[name="name"]', "Ada");
     await page.fill('input[name="postal"]', "123-4567");
     await page.fill('input[name="qty"]', "5");
@@ -156,7 +157,7 @@ test.describe("input validation", () => {
   });
 
   test("a value the pattern rejects blocks the submit", async ({ page }) => {
-    await page.goto("forms/validation");
+    await page.goto("forms/validation/");
     await page.fill('input[name="name"]', "Ada");
     await page.fill('input[name="postal"]', "1234567");
     await page.fill('input[name="qty"]', "5");
@@ -176,7 +177,7 @@ test.describe("catalog", () => {
     page,
     request,
   }) => {
-    await page.goto("./");
+    await page.goto(ROOT);
     const hrefs = await page
       .locator("main a[href]")
       .evaluateAll((els) =>
