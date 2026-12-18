@@ -1,19 +1,19 @@
 ---
 import FormField from "../../../shared/components/FormField.astro";
 import PrimaryButton from "../../../shared/components/PrimaryButton.astro";
+import { Ids } from "../../../shared/lib/ids";
 
 interface Props {
   id: string;
 }
 const { id } = Astro.props;
-const successId = `${id}-success`;
+const successId = Ids.validationPart(id, "success");
 ---
 
 <form
-  id={`${id}-form`}
-  data-validation-form
+  id={Ids.validationPart(id, "form")}
+  class="validation-form grid gap-4 max-w-[400px]"
   data-success={successId}
-  class="grid gap-4 max-w-[400px]"
 >
   <FormField
     label="Name (required)"
@@ -64,7 +64,7 @@ const successId = `${id}-success`;
 <script>
   // Runs once for every instance; each form reveals its own message.
   document
-    .querySelectorAll<HTMLFormElement>("form[data-validation-form]")
+    .querySelectorAll<HTMLFormElement>("form.validation-form")
     .forEach((form) => {
       const successId = form.dataset.success;
       const success = successId ? document.getElementById(successId) : null;

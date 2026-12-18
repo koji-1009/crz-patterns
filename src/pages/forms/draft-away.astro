@@ -3,6 +3,7 @@ import DraftStatus from "../../features/draft/components/DraftStatus.astro";
 import { DRAFT_KEY } from "../../features/draft/storage";
 import PrimaryLink from "../../shared/components/PrimaryLink.astro";
 import PatternLayout from "../../shared/layout/PatternLayout.astro";
+import { Ids } from "../../shared/lib/ids";
 import { route } from "../../shared/lib/route";
 ---
 
@@ -24,7 +25,7 @@ import { route } from "../../shared/lib/route";
       Your draft data is preserved in <code>sessionStorage</code>. It survives
       navigation within the same tab but is cleared when the tab is closed.
     </p>
-    <DraftStatus storageKey={DRAFT_KEY} />
+    <DraftStatus id={Ids.draftStatus} storageKey={DRAFT_KEY} />
     <PrimaryLink href={route(["forms", "draft"])}>← Back to form</PrimaryLink>
   </div>
 </PatternLayout>

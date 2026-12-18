@@ -1,5 +1,6 @@
 ---
 import PrimaryLink from "../../../shared/components/PrimaryLink.astro";
+import { Ids } from "../../../shared/lib/ids";
 
 interface Props {
   status: "complete" | "error";
@@ -10,7 +11,7 @@ const ok = status === "complete";
 ---
 
 <!-- Rendered at build time on the page whose path names this status -->
-<div id={`state-${status}`}>
+<div id={Ids.actionResult(status)}>
   <div
     class:list={[
       "p-6 rounded-md max-w-[400px]",

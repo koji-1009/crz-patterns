@@ -12,9 +12,8 @@ const { action, storageKey } = Astro.props;
      instead. -->
 <form
   action={action}
-  data-step-form
   data-storage-key={storageKey}
-  class="grid gap-4 max-w-[400px]"
+  class="step-form grid gap-4 max-w-[400px]"
 >
   <slot />
 </form>
@@ -23,7 +22,7 @@ const { action, storageKey } = Astro.props;
   // Runs once for every instance. Each form merges its own fields into the
   // stored record, so a later step keeps what an earlier one saved.
   document
-    .querySelectorAll<HTMLFormElement>("form[data-step-form]")
+    .querySelectorAll<HTMLFormElement>("form.step-form")
     .forEach((form) => {
       const key = form.dataset.storageKey;
       if (!key) return;

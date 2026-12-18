@@ -10,13 +10,13 @@ const { storageKey, restartHref } = Astro.props;
      (a direct link, a new tab), the script sends the user back to the start. -->
 <span
   hidden
-  data-step-guard
+  class="step-guard"
   data-storage-key={storageKey}
   data-restart-href={restartHref}></span>
 
 <script>
   for (const guard of document.querySelectorAll<HTMLElement>(
-    "[data-step-guard]",
+    ".step-guard",
   )) {
     const { storageKey, restartHref } = guard.dataset;
     if (storageKey && restartHref && !sessionStorage.getItem(storageKey)) {

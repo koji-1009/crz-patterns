@@ -1,30 +1,50 @@
 ---
+import { Ids } from "../../../shared/lib/ids";
+
 interface Props {
+  id: string;
   storageKey: string;
 }
-const { storageKey } = Astro.props;
+const { id, storageKey } = Astro.props;
 ---
 
 <div class="p-4 bg-surface-alt rounded-sm mb-4">
-  <p class="text-sm text-muted" data-draft-status data-storage-key={storageKey}>
+  <!-- Both messages are in the markup; `data-draft` picks the one shown, and
+       the script fills in only the count. -->
+  <p
+    id={id}
+    class="draft-status group text-sm text-muted"
+    data-storage-key={storageKey}
+  >
+    <span class="hidden group-data-[draft=found]:inline"
+      >Draft found: <span id={Ids.draftStatusPart(id, "count")}></span> field(s)
+      saved. Go back to see them restored.</span
+    >
+    <span class="hidden group-data-[draft=none]:inline"
+      >No draft found. Fill in the form first, then navigate here.</span
+    >
   </p>
 </div>
 
 <script>
+  import { Ids } from "../../../shared/lib/ids";
+
   // Runs once for every instance; each reports the draft under its own key.
   document
-    .querySelectorAll<HTMLElement>("[data-draft-status]")
+    .querySelectorAll<HTMLElement>(".draft-status")
     .forEach((status) => {
       const key = status.dataset.storageKey;
-      if (!key) return;
+      const count = document.getElementById(
+        Ids.draftStatusPart(status.id, "count"),
+      );
+      if (!key || !count) return;
       const saved = sessionStorage.getItem(key);
       if (saved) {
         const data = JSON.parse(saved);
-        const fields = Object.values(data).filter(Boolean).length;
-        status.textContent = `Draft found: ${fields} field(s) saved. Go back to see them restored.`;
+        count.textContent = String(Object.values(data).filter(Boolean).length);
+        status.dataset.draft = "found";
       } else {
-        status.textContent =
-          "No draft found. Fill in the form first, then navigate here.";
+        status.dataset.draft = "none";
       }
     });
 </script>

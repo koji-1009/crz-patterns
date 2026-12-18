@@ -78,9 +78,8 @@ test.describe("multi-step form", () => {
     await page.waitForURL(/step3/);
 
     await page.getByRole("button", { name: "Confirm & Submit" }).click();
-    const result = page.getByRole("status");
-    await expect(result).toHaveText(/Submitted!/);
-    await expect(result).toBeFocused();
+    await expect(page.getByRole("status")).toHaveText(/Submitted!/);
+    await expect(page.locator("#confirmation-result")).toBeFocused();
   });
 
   test("what each step stores reaches the later steps", async ({ page }) => {
@@ -93,7 +92,7 @@ test.describe("multi-step form", () => {
     await page.getByLabel("Phone").fill("03-0000-0000");
     await page.getByRole("button", { name: /Next/ }).click();
     await page.waitForURL(/step3/);
-    const list = page.locator("[data-confirm-list]");
+    const list = page.locator("#confirmation-list");
     await expect(list).toContainText("Name: Ada Lovelace");
     await expect(list).toContainText("Phone: 03-0000-0000");
   });
@@ -123,7 +122,7 @@ test.describe("multi-step form without the script", () => {
 
   test("the confirmation labels are part of the page", async ({ page }) => {
     await page.goto("forms/multi-step/step3/");
-    const list = page.locator("[data-confirm-list]");
+    const list = page.locator("#confirmation-list");
     for (const label of ["Name:", "Email:", "Address:", "Phone:"]) {
       await expect(list).toContainText(label);
     }

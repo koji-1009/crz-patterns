@@ -11,19 +11,29 @@ const { id } = Astro.props;
      region still holding the last message — merely faded to opacity 0. -->
 <!-- The trigger buttons open this before the script loads, or when it fails
      to, so the markup carries a complete toast on its own: a default message
-     and a declarative close control. The script only swaps the message and
+     and a declarative close control. Every message is in the markup, and
+     `data-type` picks the one shown, so the script only sets the type and
      adds the auto-hide timer. -->
 <div
   id={id}
   popover="manual"
   role="alert"
   aria-live="assertive"
-  data-toast
   data-type="info"
-  class="fixed top-2 left-1/2 -translate-x-1/2 -translate-y-4 m-0 border-none items-center gap-2 py-4 px-6 rounded-md font-medium opacity-0 transition-[opacity,translate,display,overlay] duration-300 transition-discrete open:flex open:opacity-100 open:translate-y-0 starting:open:opacity-0 starting:open:-translate-y-4 data-[type=success]:bg-success data-[type=success]:text-on-success data-[type=error]:bg-danger data-[type=error]:text-on-danger data-[type=info]:bg-primary data-[type=info]:text-on-primary"
+  class="toast group fixed top-2 left-1/2 -translate-x-1/2 -translate-y-4 m-0 border-none items-center gap-2 py-4 px-6 rounded-md font-medium opacity-0 transition-[opacity,translate,display,overlay] duration-300 transition-discrete open:flex open:opacity-100 open:translate-y-0 starting:open:opacity-0 starting:open:-translate-y-4 data-[type=success]:bg-success data-[type=success]:text-on-success data-[type=error]:bg-danger data-[type=error]:text-on-danger data-[type=info]:bg-primary data-[type=info]:text-on-primary"
 >
-  <span data-toast-icon>ℹ</span>
-  <span data-toast-msg>Notification sent.</span>
+  <span class="toast-msg hidden gap-2 group-data-[type=success]:flex" data-type="success">
+    <span>✓</span>
+    <span>Action completed successfully.</span>
+  </span>
+  <span class="toast-msg hidden gap-2 group-data-[type=error]:flex" data-type="error">
+    <span>!</span>
+    <span>Something went wrong.</span>
+  </span>
+  <span class="toast-msg hidden gap-2 group-data-[type=info]:flex" data-type="info">
+    <span>ℹ</span>
+    <span>Notification sent.</span>
+  </span>
   <button
     type="button"
     popovertarget={id}
@@ -35,17 +45,14 @@ const { id } = Astro.props;
 </div>
 
 <script>
-  const config: Record<string, { icon: string; text: string }> = {
-    success: { icon: "✓", text: "Action completed successfully." },
-    error: { icon: "!", text: "Something went wrong." },
-    info: { icon: "ℹ", text: "Notification sent." },
-  };
-
   // Runs once for every instance; each toast keeps its own timer.
-  document.querySelectorAll<HTMLElement>("[data-toast]").forEach((toast) => {
-    const icon = toast.querySelector("[data-toast-icon]");
-    const msg = toast.querySelector("[data-toast-msg]");
-    if (!icon || !msg) return;
+  document.querySelectorAll<HTMLElement>(".toast").forEach((toast) => {
+    // The types this toast has a message for, as its markup gives them
+    const types = new Set(
+      [...toast.querySelectorAll<HTMLElement>(".toast-msg")].map(
+        (msg) => msg.dataset.type,
+      ),
+    );
     let timer: ReturnType<typeof setTimeout>;
 
     // event.source tells which button fired — no per-button wiring.
@@ -56,12 +63,9 @@ const { id } = Astro.props;
       };
       if (command !== "show-popover") return;
       const type = (source as HTMLElement | null)?.dataset.type;
-      const c = type ? config[type] : undefined;
-      if (!type || !c) return;
+      if (!type || !types.has(type)) return;
       clearTimeout(timer);
       toast.dataset.type = type;
-      icon.textContent = c.icon;
-      msg.textContent = c.text;
       timer = setTimeout(() => toast.hidePopover(), 3000);
     });
   });
