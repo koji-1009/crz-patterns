@@ -3,7 +3,6 @@ import StepConfirmation from "../../../features/multi-step/components/StepConfir
 import StepGuard from "../../../features/multi-step/components/StepGuard.astro";
 import { MULTI_STEP_KEY } from "../../../features/multi-step/storage";
 import PatternLayout from "../../../shared/layout/PatternLayout.astro";
-import { Ids } from "../../../shared/lib/ids";
 import { route } from "../../../shared/lib/route";
 ---
 
@@ -20,7 +19,6 @@ import { route } from "../../../shared/lib/route";
   />
   <p class="text-muted mb-4">Step 3: Confirmation</p>
   <StepConfirmation
-    id={Ids.confirmation}
     storageKey={MULTI_STEP_KEY}
     fields={[
       { key: "name", label: "Name" },

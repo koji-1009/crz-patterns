@@ -1,6 +1,5 @@
 ---
 import PrimaryButton from "../../../shared/components/PrimaryButton.astro";
-import { Ids } from "../../../shared/lib/ids";
 import ProcessingOverlay from "./ProcessingOverlay.astro";
 import SelectField from "./SelectField.astro";
 
@@ -22,16 +21,16 @@ const { id, completeHref, errorHref } = Astro.props;
 >
   <h3 class="mb-4">Action Settings</h3>
   <div class="grid gap-4 max-w-[400px]">
-    <SelectField label="Delay" id={Ids.runnerPart(id, "delay")}>
+    <SelectField label="Delay" id="action-delay">
       <option value="300">300ms</option>
       <option value="1000" selected>1 sec</option>
       <option value="3000">3 sec</option>
     </SelectField>
-    <SelectField label="Result" id={Ids.runnerPart(id, "result")}>
+    <SelectField label="Result" id="action-result">
       <option value="success">Success</option>
       <option value="error">Error (ActionError)</option>
     </SelectField>
-    <SelectField label="After completion" id={Ids.runnerPart(id, "after")}>
+    <SelectField label="After completion" id="action-after">
       <option value="overlay">Show in overlay, then close</option>
       <option value="navigate">Navigate to the result page (URL canonical)</option>
     </SelectField>
@@ -43,26 +42,20 @@ const { id, completeHref, errorHref } = Astro.props;
 </div>
 
 <script>
-  import { Ids } from "../../../shared/lib/ids";
-
   // Runs once for every instance; each runner drives its own overlay.
   document
     .querySelectorAll<HTMLElement>(".action-runner")
     .forEach((root) => {
       const { overlay: id, completeHref, errorHref } = root.dataset;
       if (!id || !completeHref || !errorHref) return;
-      const part = (name: Parameters<typeof Ids.overlayPart>[1]) =>
-        document.getElementById(Ids.overlayPart(id, name));
-      const cfg = (name: Parameters<typeof Ids.runnerPart>[1]) => {
-        const el = document.getElementById(Ids.runnerPart(id, name));
-        return el instanceof HTMLSelectElement ? el : null;
-      };
-      const dialog = document.getElementById(id);
-      const overlay = dialog instanceof HTMLDialogElement ? dialog : null;
-      const olLoading = part("loading");
-      const olCancel = part("cancel");
-      const olSuccess = part("success");
-      const olError = part("error");
+      const part = (suffix: string) => document.getElementById(`${id}${suffix}`);
+      const cfg = (name: string) =>
+        root.querySelector<HTMLSelectElement>(`#action-${name}`);
+      const overlay = part("") as HTMLDialogElement | null;
+      const olLoading = part("-loading");
+      const olCancel = part("-cancel");
+      const olSuccess = part("-success");
+      const olError = part("-error");
       const cfgDelay = cfg("delay");
       const cfgResult = cfg("result");
       const cfgAfter = cfg("after");

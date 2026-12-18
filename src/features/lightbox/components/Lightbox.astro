@@ -1,6 +1,4 @@
 ---
-import { Ids } from "../../../shared/lib/ids";
-
 interface Props {
   id: string;
   count: number;
@@ -39,7 +37,7 @@ const images = Array.from({ length: count }, (_, i) => i + 1);
   class="lightbox relative m-auto border-none bg-transparent p-0 max-w-[90vw] max-h-[90vh] outline-none backdrop:bg-black/85"
 >
   <img
-    id={Ids.lightboxPart(id, "img")}
+    id={`${id}-img`}
     src=""
     alt=""
     class="rounded-md max-w-[80vw] max-h-[80vh] object-contain opacity-0 transition-opacity duration-300 data-loaded:opacity-100"
@@ -57,14 +55,12 @@ const images = Array.from({ length: count }, (_, i) => i + 1);
 </dialog>
 
 <script>
-  import { Ids } from "../../../shared/lib/ids";
-
   // Runs once for every instance; each dialog swaps its own image.
   document
     .querySelectorAll<HTMLDialogElement>("dialog.lightbox")
     .forEach((dialog) => {
-      const img = document.getElementById(Ids.lightboxPart(dialog.id, "img"));
-      if (!(img instanceof HTMLImageElement)) return;
+      const img = dialog.querySelector("img");
+      if (!img) return;
 
       // The browser owns the invocation; the listener only swaps the source.
       dialog.addEventListener("command", (event) => {

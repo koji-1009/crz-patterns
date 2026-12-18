@@ -5,7 +5,6 @@ import { mount } from "../../../support/render-astro";
 
 test("renders every label at build time with a slot for its value", async () => {
   await mount("features/multi-step/components/StepConfirmation", {
-    id: "c",
     storageKey: "k",
     fields: [
       { key: "name", label: "Name" },
@@ -13,7 +12,7 @@ test("renders every label at build time with a slot for its value", async () => 
     ],
     backHref: "/step2",
   });
-  const rows = [...document.querySelectorAll("#c-list > div")];
+  const rows = [...document.querySelectorAll("#confirmation-list > div")];
   expect(rows.map((r) => r.querySelector("strong")?.textContent)).toEqual([
     "Name: ",
     "Email: ",
@@ -25,7 +24,7 @@ test("renders every label at build time with a slot for its value", async () => 
     page.getByRole("link", { name: /Back/ }).element().getAttribute("href"),
   ).toBe("/step2");
   // The outcome message is build-time HTML, hidden inside the live region
-  const result = document.querySelector<HTMLElement>("#c-result");
+  const result = document.querySelector<HTMLElement>("#confirmation-result");
   expect(result?.hidden).toBe(true);
   expect(page.getByRole("status").element().contains(result)).toBe(true);
 });

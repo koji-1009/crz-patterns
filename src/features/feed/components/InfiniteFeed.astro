@@ -1,43 +1,37 @@
 ---
 import PrimaryButton from "../../../shared/components/PrimaryButton.astro";
-import { Ids } from "../../../shared/lib/ids";
 import FeedItem from "./FeedItem.astro";
 import { feedPage, PAGE_SIZE, TOTAL_PAGES } from "../data/feed";
 
-interface Props {
-  id: string;
-}
-const { id } = Astro.props;
 const firstChunk = feedPage(1);
 ---
 
 <div
-  id={id}
   class="infinite-feed"
   data-next-page="2"
   data-total-pages={TOTAL_PAGES}
   data-page-size={PAGE_SIZE}
 >
   <div
-    id={Ids.feedPart(id, "box")}
+    id="feed-box"
     class="h-[28rem] overflow-y-auto border border-border rounded-md bg-surface"
   >
-    <ul id={Ids.feedPart(id, "list")}>
+    <ul id="feed-list">
       {firstChunk.map((item) => <FeedItem item={item} />)}
     </ul>
     <div
-      id={Ids.feedPart(id, "sentinel")}
+      id="feed-sentinel"
       class="h-14 flex items-center justify-center text-sm text-muted"
     >
-      <span id={Ids.feedPart(id, "end")} hidden>— End of feed —</span>
+      <span id="feed-end" hidden>— End of feed —</span>
     </div>
   </div>
-  <template id={Ids.feedPart(id, "item-template")}>
+  <template id="feed-item-template">
     <FeedItem />
   </template>
   <!-- Retry control rendered at build time, so it shares PrimaryButton's
        styling instead of repeating its classes in script -->
-  <template id={Ids.feedPart(id, "retry-template")}>
+  <template id="feed-retry-template">
     <PrimaryButton>Load failed — Retry</PrimaryButton>
   </template>
   <noscript>
@@ -48,7 +42,6 @@ const firstChunk = feedPage(1);
 </div>
 
 <script>
-  import { Ids } from "../../../shared/lib/ids";
   import { file } from "../../../shared/lib/route";
 
   // Runs once for every instance; each feed keeps its own observer and
@@ -56,20 +49,22 @@ const firstChunk = feedPage(1);
   document
     .querySelectorAll<HTMLElement>(".infinite-feed")
     .forEach((root) => {
-      const part = (name: Parameters<typeof Ids.feedPart>[1]) =>
-        document.getElementById(Ids.feedPart(root.id, name));
-      const boxEl = part("box");
-      const feedEl = part("list");
-      const sentinelEl = part("sentinel");
-      const templateEl = part("item-template");
-      const retryTemplateEl = part("retry-template");
-      const endEl = part("end");
+      const boxEl = root.querySelector<HTMLElement>("#feed-box");
+      const feedEl = root.querySelector<HTMLUListElement>("#feed-list");
+      const sentinelEl = root.querySelector<HTMLElement>("#feed-sentinel");
+      const templateEl = root.querySelector<HTMLTemplateElement>(
+        "#feed-item-template",
+      );
+      const retryTemplateEl = root.querySelector<HTMLTemplateElement>(
+        "#feed-retry-template",
+      );
+      const endEl = root.querySelector<HTMLElement>("#feed-end");
       if (
         !boxEl ||
-        !(feedEl instanceof HTMLUListElement) ||
+        !feedEl ||
         !sentinelEl ||
-        !(templateEl instanceof HTMLTemplateElement) ||
-        !(retryTemplateEl instanceof HTMLTemplateElement) ||
+        !templateEl ||
+        !retryTemplateEl ||
         !endEl
       )
         return;

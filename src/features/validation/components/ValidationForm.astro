@@ -1,17 +1,16 @@
 ---
 import FormField from "../../../shared/components/FormField.astro";
 import PrimaryButton from "../../../shared/components/PrimaryButton.astro";
-import { Ids } from "../../../shared/lib/ids";
 
 interface Props {
   id: string;
 }
 const { id } = Astro.props;
-const successId = Ids.validationPart(id, "success");
+const successId = `${id}-success`;
 ---
 
 <form
-  id={Ids.validationPart(id, "form")}
+  id={`${id}-form`}
   class="validation-form grid gap-4 max-w-[400px]"
   data-success={successId}
 >

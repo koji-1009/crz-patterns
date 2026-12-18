@@ -1,24 +1,20 @@
 ---
-import { Ids } from "../../../shared/lib/ids";
-
 interface Props {
-  id: string;
   storageKey: string;
 }
-const { id, storageKey } = Astro.props;
+const { storageKey } = Astro.props;
 ---
 
 <div class="p-4 bg-surface-alt rounded-sm mb-4">
   <!-- Both messages are in the markup; `data-draft` picks the one shown, and
        the script fills in only the count. -->
   <p
-    id={id}
     class="draft-status group text-sm text-muted"
     data-storage-key={storageKey}
   >
     <span class="hidden group-data-[draft=found]:inline"
-      >Draft found: <span id={Ids.draftStatusPart(id, "count")}></span> field(s)
-      saved. Go back to see them restored.</span
+      >Draft found: <span id="draft-count"></span> field(s) saved. Go back to
+      see them restored.</span
     >
     <span class="hidden group-data-[draft=none]:inline"
       >No draft found. Fill in the form first, then navigate here.</span
@@ -27,16 +23,12 @@ const { id, storageKey } = Astro.props;
 </div>
 
 <script>
-  import { Ids } from "../../../shared/lib/ids";
-
   // Runs once for every instance; each reports the draft under its own key.
   document
     .querySelectorAll<HTMLElement>(".draft-status")
     .forEach((status) => {
       const key = status.dataset.storageKey;
-      const count = document.getElementById(
-        Ids.draftStatusPart(status.id, "count"),
-      );
+      const count = status.querySelector("#draft-count");
       if (!key || !count) return;
       const saved = sessionStorage.getItem(key);
       if (saved) {

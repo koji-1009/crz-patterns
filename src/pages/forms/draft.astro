@@ -2,7 +2,6 @@
 import DraftForm from "../../features/draft/components/DraftForm.astro";
 import { DRAFT_KEY } from "../../features/draft/storage";
 import PatternLayout from "../../shared/layout/PatternLayout.astro";
-import { Ids } from "../../shared/lib/ids";
 import { route } from "../../shared/lib/route";
 ---
 
@@ -13,6 +12,6 @@ import { route } from "../../shared/lib/route";
   layer="1"
   jsShipped="inline <script> only"
 >
-  <DraftForm id={Ids.draft}action={route(["forms", "draft"])} storageKey={DRAFT_KEY} />
+  <DraftForm id="draft" action={route(["forms", "draft"])} storageKey={DRAFT_KEY} />
   <p class="mt-4"><a href={route(["forms", "draft-away"])}>Navigate away →</a></p>
 </PatternLayout>

@@ -1,5 +1,4 @@
 ---
-import { Ids } from "../../../shared/lib/ids";
 import FeedItem from "./FeedItem.astro";
 import type { FeedItem as Item } from "../types";
 
@@ -13,14 +12,14 @@ const { page, totalPages, items, nextHref } = Astro.props;
 ---
 
 <p class="text-sm text-muted mb-2">
-  Page <span id={Ids.pageIndicator}>{page}</span> of {totalPages} — watch the URL
+  Page <span id="page-indicator">{page}</span> of {totalPages} — watch the URL
   advance as you scroll.
 </p>
 <!-- The script fetches the next page's HTML and moves this container's
      children across, so its structure is the contract between pages.
      One per page by design: it advances the page's own URL, which a second
      instance would fight over, so the fixed ids are deliberate. -->
-<div id={Ids.pages}>
+<div id="pages">
   {
     page > 1 && (
       <p class="-mx-4 my-4 py-2 bg-surface-alt border-y border-border text-center text-sm text-muted uppercase tracking-wide font-bold">
@@ -35,7 +34,7 @@ const { page, totalPages, items, nextHref } = Astro.props;
 {
   nextHref ? (
     <a
-      id={Ids.loadMore}
+      id="load-more"
       href={nextHref}
       class="group flex h-14 items-center justify-center text-primary"
     >
@@ -47,7 +46,7 @@ const { page, totalPages, items, nextHref } = Astro.props;
     </a>
   ) : (
     <p
-      id={Ids.listEnd}
+      id="list-end"
       class="flex h-14 items-center justify-center text-sm text-muted"
     >
       — End of list —
@@ -56,16 +55,15 @@ const { page, totalPages, items, nextHref } = Astro.props;
 }
 
 <script>
-  import { Ids } from "../../../shared/lib/ids";
-
   let observer: IntersectionObserver | null = null;
 
   document.addEventListener("DOMContentLoaded", () => {
     observer?.disconnect();
-    const pages = document.getElementById(Ids.pages);
-    const anchor = document.getElementById(Ids.loadMore);
-    const link = anchor instanceof HTMLAnchorElement ? anchor : null;
-    const indicator = document.getElementById(Ids.pageIndicator);
+    const pages = document.getElementById("pages");
+    const link = document.getElementById(
+      "load-more",
+    ) as HTMLAnchorElement | null;
+    const indicator = document.getElementById("page-indicator");
     if (!pages || !link) return;
 
     let loading = false;
@@ -82,7 +80,7 @@ const { page, totalPages, items, nextHref } = Astro.props;
           "text/html",
         );
         // Each fetched page contributes its divider band and its own card
-        const chunks = doc.querySelectorAll(`#${CSS.escape(Ids.pages)} > *`);
+        const chunks = doc.querySelectorAll("#pages > *");
         if (chunks.length === 0) throw new Error("unexpected response");
         for (const el of chunks) pages.appendChild(el);
         history.replaceState(null, "", pageHref);
@@ -90,7 +88,7 @@ const { page, totalPages, items, nextHref } = Astro.props;
           const page = new URL(pageHref).pathname.split("/").filter(Boolean).pop();
           if (page) indicator.textContent = page;
         }
-        const nextLink = doc.getElementById(Ids.loadMore);
+        const nextLink = doc.getElementById("load-more");
         const nextHref = nextLink?.getAttribute("href");
         if (nextHref) {
           link.href = new URL(nextHref, pageHref).href;
@@ -99,7 +97,7 @@ const { page, totalPages, items, nextHref } = Astro.props;
           observer?.observe(link);
         } else {
           observer?.disconnect();
-          const end = doc.getElementById(Ids.listEnd);
+          const end = doc.getElementById("list-end");
           if (end) link.replaceWith(end);
           else link.remove();
         }

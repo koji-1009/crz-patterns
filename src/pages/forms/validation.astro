@@ -1,7 +1,6 @@
 ---
 import ValidationForm from "../../features/validation/components/ValidationForm.astro";
 import PatternLayout from "../../shared/layout/PatternLayout.astro";
-import { Ids } from "../../shared/lib/ids";
 ---
 
 <PatternLayout
@@ -11,5 +10,5 @@ import { Ids } from "../../shared/lib/ids";
   layer="1"
   jsShipped="inline <script> only"
 >
-  <ValidationForm id={Ids.validation} />
+  <ValidationForm id="validation" />
 </PatternLayout>

@@ -1,7 +1,6 @@
 ---
 import FormField from "../../../shared/components/FormField.astro";
 import PrimaryButton from "../../../shared/components/PrimaryButton.astro";
-import { Ids } from "../../../shared/lib/ids";
 import TextAreaField from "./TextAreaField.astro";
 
 interface Props {
@@ -17,7 +16,7 @@ const { id, action, storageKey } = Astro.props;
      the submit leaves the site root and 404s. Inputs carry no `name`, so the GET
      puts no personal data in the URL; the draft is keyed by id instead. -->
 <form
-  id={Ids.draftFormPart(id, "form")}
+  id={`${id}-form`}
   method="get"
   action={action}
   class="draft-form"
@@ -27,16 +26,16 @@ const { id, action, storageKey } = Astro.props;
     <FormField
       label="Name"
       type="text"
-      id={Ids.draftFormPart(id, "name")}
+      id={`${id}-name`}
       autocomplete="name"
     />
     <FormField
       label="Email"
       type="email"
-      id={Ids.draftFormPart(id, "email")}
+      id={`${id}-email`}
       autocomplete="email"
     />
-    <TextAreaField label="Message" id={Ids.draftFormPart(id, "message")} rows={3} />
+    <TextAreaField label="Message" id={`${id}-message`} rows={3} />
     <PrimaryButton type="submit">Submit</PrimaryButton>
   </div>
 </form>

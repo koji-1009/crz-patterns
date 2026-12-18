@@ -20,9 +20,9 @@ test("carries both result URLs for its script", async () => {
 test("labels every setting the script reads", async () => {
   await mount(component, { id: "ov", completeHref: "/c", errorHref: "/e" });
   for (const [label, id] of [
-    ["Delay", "ov-delay"],
-    ["Result", "ov-result"],
-    ["After completion", "ov-after"],
+    ["Delay", "action-delay"],
+    ["Result", "action-result"],
+    ["After completion", "action-after"],
   ] as const) {
     const select = page.getByLabelText(new RegExp(`^${label}`)).element();
     expect(select.id).toBe(id);
