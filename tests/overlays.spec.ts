@@ -19,9 +19,8 @@ test.describe("toast", () => {
     await page.getByRole("button", { name: "Error" }).click();
     await expect(toast).toBeVisible();
     await expect(toast).toHaveAttribute("data-type", "error");
-    await expect(toast.locator("[data-toast-msg]")).toHaveText(
-      "Something went wrong.",
-    );
+    await expect(toast.getByText("Something went wrong.")).toBeVisible();
+    await expect(toast.getByText("Notification sent.")).toBeHidden();
   });
 
   test("a second button swaps the toast rather than stacking one", async ({
@@ -31,6 +30,7 @@ test.describe("toast", () => {
     await expect(page.locator("#toast")).toHaveAttribute("data-type", "success");
     await page.getByRole("button", { name: "Info" }).click();
     await expect(page.locator("#toast")).toHaveAttribute("data-type", "info");
+    await expect(page.locator("#toast .toast-msg:visible")).toHaveCount(1);
   });
 
   test("the toast hides itself again", async ({ page }) => {
@@ -57,7 +57,7 @@ test.describe("without the script", () => {
     await page.getByRole("button", { name: "Error" }).click();
     const toast = page.locator("#toast");
     await expect(toast).toBeVisible();
-    await expect(toast.locator("[data-toast-msg]")).not.toBeEmpty();
+    await expect(toast.getByText("Notification sent.")).toBeVisible();
     await page.getByRole("button", { name: "Close notification" }).click();
     await expect(toast).toBeHidden();
   });

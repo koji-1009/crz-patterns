@@ -12,7 +12,7 @@ test("renders every label at build time with a slot for its value", async () => 
     ],
     backHref: "/step2",
   });
-  const rows = [...document.querySelectorAll("[data-confirm-list] > div")];
+  const rows = [...document.querySelectorAll("#confirmation-list > div")];
   expect(rows.map((r) => r.querySelector("strong")?.textContent)).toEqual([
     "Name: ",
     "Email: ",
@@ -23,5 +23,8 @@ test("renders every label at build time with a slot for its value", async () => 
   expect(
     page.getByRole("link", { name: /Back/ }).element().getAttribute("href"),
   ).toBe("/step2");
-  expect(page.getByRole("status").element().textContent).toBe("");
+  // The outcome message is build-time HTML, hidden inside the live region
+  const result = document.querySelector<HTMLElement>("#confirmation-result");
+  expect(result?.hidden).toBe(true);
+  expect(page.getByRole("status").element().contains(result)).toBe(true);
 });

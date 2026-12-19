@@ -21,14 +21,12 @@ const { item } = Astro.props;
   />
   <div class="min-w-0 transition-opacity duration-300">
     <h3
-      class="font-semibold truncate group-data-[state=skeleton]:h-4 group-data-[state=skeleton]:w-32 group-data-[state=skeleton]:rounded group-data-[state=skeleton]:bg-surface-alt"
-      data-title
+      class="feed-title font-semibold truncate group-data-[state=skeleton]:h-4 group-data-[state=skeleton]:w-32 group-data-[state=skeleton]:rounded group-data-[state=skeleton]:bg-surface-alt"
     >
       {item?.title}
     </h3>
     <p
-      class="text-sm text-muted group-data-[state=skeleton]:mt-1 group-data-[state=skeleton]:h-3 group-data-[state=skeleton]:w-48 group-data-[state=skeleton]:rounded group-data-[state=skeleton]:bg-surface-alt"
-      data-body
+      class="feed-body text-sm text-muted group-data-[state=skeleton]:mt-1 group-data-[state=skeleton]:h-3 group-data-[state=skeleton]:w-48 group-data-[state=skeleton]:rounded group-data-[state=skeleton]:bg-surface-alt"
     >
       {item?.body}
     </p>

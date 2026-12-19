@@ -14,8 +14,13 @@ const { label, id, code } = Astro.props;
       type="button"
       command="--copy"
       commandfor={id}
-      class="copy-btn text-sm text-primary border border-border rounded-sm px-2 py-0.5 cursor-pointer hover:bg-surface-alt transition-colors duration-200 data-[state=copied]:bg-success data-[state=copied]:text-on-success data-[state=copied]:border-success data-[state=failed]:bg-danger data-[state=failed]:text-on-danger data-[state=failed]:border-danger"
-      >Copy</button
+      class="copy-btn group text-sm text-primary border border-border rounded-sm px-2 py-0.5 cursor-pointer hover:bg-surface-alt transition-colors duration-200 data-[state=copied]:bg-success data-[state=copied]:text-on-success data-[state=copied]:border-success data-[state=failed]:bg-danger data-[state=failed]:text-on-danger data-[state=failed]:border-danger"
+      ><!-- Every label is in the markup; `data-state` picks the one shown --><span
+        class="group-data-[state=copied]:hidden group-data-[state=failed]:hidden"
+        >Copy</span
+      ><span class="hidden group-data-[state=copied]:inline">Copied!</span><span
+        class="hidden group-data-[state=failed]:inline">Copy failed</span
+      ></button
     >
   </div>
   <pre
@@ -46,10 +51,8 @@ const { label, id, code } = Astro.props;
         ok = false;
       }
 
-      btn.textContent = ok ? "Copied!" : "Copy failed";
       btn.dataset.state = ok ? "copied" : "failed";
       setTimeout(() => {
-        btn.textContent = "Copy";
         delete btn.dataset.state;
       }, 2000);
     });
