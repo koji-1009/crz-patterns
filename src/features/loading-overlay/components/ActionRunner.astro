@@ -14,23 +14,23 @@ const { id, completeHref, errorHref } = Astro.props;
 <!-- The settings and the overlay they configure. The script reads one and
      drives the other, so both live here with it. -->
 <div
-  data-action-runner
+  class="action-runner"
   data-overlay={id}
   data-complete-href={completeHref}
   data-error-href={errorHref}
 >
   <h3 class="mb-4">Action Settings</h3>
   <div class="grid gap-4 max-w-[400px]">
-    <SelectField label="Delay" data-cfg="delay">
+    <SelectField label="Delay" id="action-delay">
       <option value="300">300ms</option>
       <option value="1000" selected>1 sec</option>
       <option value="3000">3 sec</option>
     </SelectField>
-    <SelectField label="Result" data-cfg="result">
+    <SelectField label="Result" id="action-result">
       <option value="success">Success</option>
       <option value="error">Error (ActionError)</option>
     </SelectField>
-    <SelectField label="After completion" data-cfg="after">
+    <SelectField label="After completion" id="action-after">
       <option value="overlay">Show in overlay, then close</option>
       <option value="navigate">Navigate to the result page (URL canonical)</option>
     </SelectField>
@@ -44,13 +44,13 @@ const { id, completeHref, errorHref } = Astro.props;
 <script>
   // Runs once for every instance; each runner drives its own overlay.
   document
-    .querySelectorAll<HTMLElement>("[data-action-runner]")
+    .querySelectorAll<HTMLElement>(".action-runner")
     .forEach((root) => {
       const { overlay: id, completeHref, errorHref } = root.dataset;
       if (!id || !completeHref || !errorHref) return;
       const part = (suffix: string) => document.getElementById(`${id}${suffix}`);
       const cfg = (name: string) =>
-        root.querySelector<HTMLSelectElement>(`[data-cfg="${name}"]`);
+        root.querySelector<HTMLSelectElement>(`#action-${name}`);
       const overlay = part("") as HTMLDialogElement | null;
       const olLoading = part("-loading");
       const olCancel = part("-cancel");

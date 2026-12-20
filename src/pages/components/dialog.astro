@@ -2,6 +2,7 @@
 import DemoDialog from "../../features/dialog/components/DemoDialog.astro";
 import PrimaryButton from "../../shared/components/PrimaryButton.astro";
 import PatternLayout from "../../shared/layout/PatternLayout.astro";
+import { Ids } from "../../shared/lib/ids";
 ---
 
 <PatternLayout
@@ -12,27 +13,27 @@ import PatternLayout from "../../shared/layout/PatternLayout.astro";
   jsShipped="0 KB"
 >
   <div class="flex gap-3 flex-wrap">
-    <PrimaryButton command="show-modal" commandfor="dialog-dismissible"
+    <PrimaryButton command="show-modal" commandfor={Ids.dialogDismissible}
       >Dismissible Dialog</PrimaryButton
     >
-    <PrimaryButton command="show-modal" commandfor="dialog-persistent"
+    <PrimaryButton command="show-modal" commandfor={Ids.dialogPersistent}
       >Persistent Dialog</PrimaryButton
     >
   </div>
 
   <!-- Dismissible: closedby="any" gives backdrop click + Esc, no listener -->
-  <DemoDialog id="dialog-dismissible" title="Dismissible Dialog" closedby="any">
+  <DemoDialog id={Ids.dialogDismissible} title="Dismissible Dialog" closedby="any">
     <p class="mb-4">
       Backdrop click closes. Esc closes. This is the default behavior for
       informational dialogs.
     </p>
-    <PrimaryButton command="close" commandfor="dialog-dismissible"
+    <PrimaryButton command="close" commandfor={Ids.dialogDismissible}
       >Close</PrimaryButton
     >
   </DemoDialog>
 
   <!-- Persistent: closedby="none" refuses every close request -->
-  <DemoDialog id="dialog-persistent" title="Persistent Dialog" closedby="none">
+  <DemoDialog id={Ids.dialogPersistent} title="Persistent Dialog" closedby="none">
     <p class="mb-4">
       Backdrop click does <strong>not</strong> close. Esc does <strong
         >not</strong
@@ -43,12 +44,12 @@ import PatternLayout from "../../shared/layout/PatternLayout.astro";
       <button
         type="button"
         command="close"
-        commandfor="dialog-persistent"
+        commandfor={Ids.dialogPersistent}
         value="cancel"
         class="border border-border rounded-sm px-4 py-2 cursor-pointer hover:bg-surface-alt"
         >Cancel</button
       >
-      <PrimaryButton command="close" commandfor="dialog-persistent" value="confirm"
+      <PrimaryButton command="close" commandfor={Ids.dialogPersistent} value="confirm"
         >Confirm</PrimaryButton
       >
     </div>

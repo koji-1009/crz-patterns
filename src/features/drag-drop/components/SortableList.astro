@@ -5,7 +5,7 @@ interface Props {
 const { items } = Astro.props;
 ---
 
-<ul data-sortable class="list-none p-0 max-w-[400px] grid gap-2">
+<ul class="sortable list-none p-0 max-w-[400px] grid gap-2">
   {
     items.map((label, i) => (
       <li
@@ -22,7 +22,7 @@ const { items } = Astro.props;
 <script>
   // Runs once for every instance; each list reorders only its own items.
   document
-    .querySelectorAll<HTMLUListElement>("ul[data-sortable]")
+    .querySelectorAll<HTMLUListElement>("ul.sortable")
     .forEach((list) => {
       let dragged: HTMLElement | null = null;
 

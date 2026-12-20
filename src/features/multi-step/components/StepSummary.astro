@@ -8,18 +8,17 @@ const { label, storageKey, fields } = Astro.props;
 ---
 
 <div
-  data-step-summary
   data-label={label}
   data-storage-key={storageKey}
   data-fields={fields.join(" ")}
-  class="p-3 bg-surface-alt rounded-sm mb-4 text-sm"
+  class="step-summary p-3 bg-surface-alt rounded-sm mb-4 text-sm"
 >
 </div>
 
 <script>
   // Runs once for every instance; each summarises its own fields.
   document
-    .querySelectorAll<HTMLElement>("[data-step-summary]")
+    .querySelectorAll<HTMLElement>(".step-summary")
     .forEach((summary) => {
       const { label, storageKey, fields } = summary.dataset;
       const saved = storageKey ? sessionStorage.getItem(storageKey) : null;

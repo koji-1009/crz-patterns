@@ -11,7 +11,7 @@ test("carries both result URLs for its script", async () => {
     completeHref: "/r/complete",
     errorHref: "/r/error",
   });
-  const root = $("[data-action-runner]");
+  const root = $(".action-runner");
   expect(root.dataset.overlay).toBe("ov");
   expect(root.dataset.completeHref).toBe("/r/complete");
   expect(root.dataset.errorHref).toBe("/r/error");
@@ -19,13 +19,13 @@ test("carries both result URLs for its script", async () => {
 
 test("labels every setting the script reads", async () => {
   await mount(component, { id: "ov", completeHref: "/c", errorHref: "/e" });
-  for (const [label, cfg] of [
-    ["Delay", "delay"],
-    ["Result", "result"],
-    ["After completion", "after"],
+  for (const [label, id] of [
+    ["Delay", "action-delay"],
+    ["Result", "action-result"],
+    ["After completion", "action-after"],
   ] as const) {
     const select = page.getByLabelText(new RegExp(`^${label}`)).element();
-    expect((select as HTMLElement).dataset.cfg).toBe(cfg);
+    expect(select.id).toBe(id);
   }
 });
 

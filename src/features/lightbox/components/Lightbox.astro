@@ -34,8 +34,7 @@ const images = Array.from({ length: count }, (_, i) => i + 1);
 <dialog
   id={id}
   closedby="any"
-  data-lightbox
-  class="relative m-auto border-none bg-transparent p-0 max-w-[90vw] max-h-[90vh] outline-none backdrop:bg-black/85"
+  class="lightbox relative m-auto border-none bg-transparent p-0 max-w-[90vw] max-h-[90vh] outline-none backdrop:bg-black/85"
 >
   <img
     id={`${id}-img`}
@@ -58,7 +57,7 @@ const images = Array.from({ length: count }, (_, i) => i + 1);
 <script>
   // Runs once for every instance; each dialog swaps its own image.
   document
-    .querySelectorAll<HTMLDialogElement>("dialog[data-lightbox]")
+    .querySelectorAll<HTMLDialogElement>("dialog.lightbox")
     .forEach((dialog) => {
       const img = dialog.querySelector("img");
       if (!img) return;

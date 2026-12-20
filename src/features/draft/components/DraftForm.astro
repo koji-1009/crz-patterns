@@ -19,7 +19,7 @@ const { id, action, storageKey } = Astro.props;
   id={`${id}-form`}
   method="get"
   action={action}
-  data-draft-form
+  class="draft-form"
   data-storage-key={storageKey}
 >
   <div class="grid gap-4 max-w-[400px]">
@@ -43,7 +43,7 @@ const { id, action, storageKey } = Astro.props;
 <script>
   // Runs once for every instance; each form keeps its draft under its own key.
   document
-    .querySelectorAll<HTMLFormElement>("form[data-draft-form]")
+    .querySelectorAll<HTMLFormElement>("form.draft-form")
     .forEach((form) => {
       const key = form.dataset.storageKey;
       if (!key) return;

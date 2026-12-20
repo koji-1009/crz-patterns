@@ -6,6 +6,8 @@ test.beforeEach(async ({ page }) => {
 
 // Locate by class, not by accessible name: the name is what the click
 // changes, so a name-based locator stops matching the button it just acted on.
+// Every label is in the markup, so match the rendered text, not textContent.
+const rendered = { useInnerText: true };
 test("each copy button reports back on its own", async ({
   page,
   context,
@@ -19,9 +21,9 @@ test("each copy button reports back on its own", async ({
 
   await buttons.nth(1).click();
 
-  await expect(buttons.nth(1)).toHaveText("Copied!");
-  await expect(buttons.nth(0)).toHaveText("Copy");
-  await expect(buttons.nth(2)).toHaveText("Copy");
+  await expect(buttons.nth(1)).toHaveText("Copied!", rendered);
+  await expect(buttons.nth(0)).toHaveText("Copy", rendered);
+  await expect(buttons.nth(2)).toHaveText("Copy", rendered);
 });
 
 test("the label reverts after the timeout", async ({
@@ -34,8 +36,8 @@ test("the label reverts after the timeout", async ({
   }
   const btn = page.locator(".copy-btn").first();
   await btn.click();
-  await expect(btn).toHaveText("Copied!");
-  await expect(btn).toHaveText("Copy", { timeout: 6_000 });
+  await expect(btn).toHaveText("Copied!", rendered);
+  await expect(btn).toHaveText("Copy", { ...rendered, timeout: 6_000 });
 });
 
 // A refused clipboard must still say something. Before this the rejection
@@ -55,7 +57,7 @@ test("a refused clipboard write reports a failure instead of nothing", async ({
 
   const btn = page.locator(".copy-btn").first();
   await btn.click();
-  await expect(btn).toHaveText("Copy failed");
+  await expect(btn).toHaveText("Copy failed", rendered);
   await expect(btn).toHaveAttribute("data-state", "failed");
 });
 
@@ -72,7 +74,7 @@ test("the --copy command writes the target's text to the clipboard", async ({
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
 
   await page.locator(".copy-btn").nth(1).click();
-  await expect(page.locator(".copy-btn").nth(1)).toHaveText("Copied!");
+  await expect(page.locator(".copy-btn").nth(1)).toHaveText("Copied!", rendered);
 
   const written = await page.evaluate(() => navigator.clipboard.readText());
   const shown = await page.locator("#snippet-shell").innerText();

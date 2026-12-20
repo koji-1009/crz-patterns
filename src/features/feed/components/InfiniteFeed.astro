@@ -7,30 +7,31 @@ const firstChunk = feedPage(1);
 ---
 
 <div
-  data-infinite-feed
+  class="infinite-feed"
   data-next-page="2"
   data-total-pages={TOTAL_PAGES}
   data-page-size={PAGE_SIZE}
 >
   <div
-    data-feed-box
+    id="feed-box"
     class="h-[28rem] overflow-y-auto border border-border rounded-md bg-surface"
   >
-    <ul data-feed>
+    <ul id="feed-list">
       {firstChunk.map((item) => <FeedItem item={item} />)}
     </ul>
     <div
-      data-sentinel
+      id="feed-sentinel"
       class="h-14 flex items-center justify-center text-sm text-muted"
     >
+      <span id="feed-end" hidden>— End of feed —</span>
     </div>
   </div>
-  <template data-item-template>
+  <template id="feed-item-template">
     <FeedItem />
   </template>
   <!-- Retry control rendered at build time, so it shares PrimaryButton's
        styling instead of repeating its classes in script -->
-  <template data-retry-template>
+  <template id="feed-retry-template">
     <PrimaryButton>Load failed — Retry</PrimaryButton>
   </template>
   <noscript>
@@ -46,18 +47,26 @@ const firstChunk = feedPage(1);
   // Runs once for every instance; each feed keeps its own observer and
   // paging state.
   document
-    .querySelectorAll<HTMLElement>("[data-infinite-feed]")
+    .querySelectorAll<HTMLElement>(".infinite-feed")
     .forEach((root) => {
-      const boxEl = root.querySelector<HTMLElement>("[data-feed-box]");
-      const feedEl = root.querySelector<HTMLUListElement>("[data-feed]");
-      const sentinelEl = root.querySelector<HTMLElement>("[data-sentinel]");
+      const boxEl = root.querySelector<HTMLElement>("#feed-box");
+      const feedEl = root.querySelector<HTMLUListElement>("#feed-list");
+      const sentinelEl = root.querySelector<HTMLElement>("#feed-sentinel");
       const templateEl = root.querySelector<HTMLTemplateElement>(
-        "[data-item-template]",
+        "#feed-item-template",
       );
       const retryTemplateEl = root.querySelector<HTMLTemplateElement>(
-        "[data-retry-template]",
+        "#feed-retry-template",
       );
-      if (!boxEl || !feedEl || !sentinelEl || !templateEl || !retryTemplateEl)
+      const endEl = root.querySelector<HTMLElement>("#feed-end");
+      if (
+        !boxEl ||
+        !feedEl ||
+        !sentinelEl ||
+        !templateEl ||
+        !retryTemplateEl ||
+        !endEl
+      )
         return;
       // Narrowed bindings: hoisted inner functions don't inherit the guard above
       const box = boxEl;
@@ -65,6 +74,7 @@ const firstChunk = feedPage(1);
       const sentinel = sentinelEl;
       const template = templateEl;
       const retryTemplate = retryTemplateEl;
+      const end = endEl;
 
       let nextPage = Number(root.dataset.nextPage);
       const totalPages = Number(root.dataset.totalPages);
@@ -108,9 +118,9 @@ const firstChunk = feedPage(1);
           text.style.transition = "none";
           text.style.opacity = "0";
         }
-        const title = li.querySelector("[data-title]");
+        const title = li.querySelector(".feed-title");
         if (title) title.textContent = item.title;
-        const body = li.querySelector("[data-body]");
+        const body = li.querySelector(".feed-body");
         if (body) body.textContent = item.body;
         li.dataset.state = "filled";
         if (text) {
@@ -146,7 +156,7 @@ const firstChunk = feedPage(1);
           nextPage++;
           if (nextPage > totalPages) {
             skeletons = [];
-            sentinel.textContent = "— End of feed —";
+            end.hidden = false;
           } else {
             appendSkeletons();
           }
@@ -157,10 +167,11 @@ const firstChunk = feedPage(1);
           ).querySelector("button");
           if (!btn) return;
           btn.onclick = () => {
-            sentinel.replaceChildren();
+            btn.remove();
             loadNext();
           };
-          sentinel.replaceChildren(btn);
+          // Appended, not swapped in: the end message stays for later
+          sentinel.append(btn);
         } finally {
           loading = false;
         }
@@ -174,6 +185,6 @@ const firstChunk = feedPage(1);
       );
 
       if (nextPage <= totalPages) appendSkeletons();
-      else sentinel.textContent = "— End of feed —";
+      else end.hidden = false;
     });
 </script>

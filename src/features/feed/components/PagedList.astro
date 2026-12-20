@@ -36,9 +36,13 @@ const { page, totalPages, items, nextHref } = Astro.props;
     <a
       id="load-more"
       href={nextHref}
-      class="flex h-14 items-center justify-center text-primary"
+      class="group flex h-14 items-center justify-center text-primary"
     >
-      Load more
+      <!-- Both labels are in the markup; `data-autoload` picks the one shown -->
+      <span class="group-data-[autoload=off]:hidden">Load more</span>
+      <span class="hidden group-data-[autoload=off]:inline"
+        >Load more (auto-load unavailable)</span
+      >
     </a>
   ) : (
     <p
@@ -100,7 +104,7 @@ const { page, totalPages, items, nextHref } = Astro.props;
       } catch {
         // Crumple zone: stop auto-loading; the link keeps working as plain navigation
         observer?.disconnect();
-        link.textContent = "Load more (auto-load unavailable)";
+        link.dataset.autoload = "off";
       } finally {
         loading = false;
       }
