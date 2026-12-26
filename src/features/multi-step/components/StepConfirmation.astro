@@ -10,23 +10,12 @@ interface Props {
 const { storageKey, fields, backHref } = Astro.props;
 ---
 
-<div class="step-confirmation" data-storage-key={storageKey}>
-  <!-- Labels are build-time HTML; the script fills in the stored values. -->
-  <div
-    id="confirmation-list"
-    class="grid gap-2 p-4 bg-surface-alt rounded-sm max-w-[400px] mb-4"
-  >
-    {
-      fields.map((f) => (
-        <div>
-          <strong>{f.label}: </strong><span data-field={f.key}></span>
-        </div>
-      ))
-    }
-  </div>
+<div id="step-confirmation" data-storage-key={storageKey}>
   <!-- Live region for the submit outcome. The region stays in the tree; only
        its build-time message is revealed, so screen readers announce it. The
-       message also takes focus, since the button that had it is removed. -->
+       message also takes focus, since the button that had it is removed.
+       It comes before the rows so the template always renders it; hidden, it
+       takes no space, and shown, it sits where the removed rows were. -->
   <div role="status">
     <p
       id="confirmation-result"
@@ -37,41 +26,62 @@ const { storageKey, fields, backHref } = Astro.props;
       Submitted! All data cleared from sessionStorage.
     </p>
   </div>
-  <div class="flex gap-4">
-    <SecondaryLink href={backHref}>&larr; Back</SecondaryLink>
-    <PrimaryButton id="confirmation-submit">Confirm & Submit</PrimaryButton>
-  </div>
+  <!-- Submitting the form is the confirmation; it opens before the rows so the
+       template always renders it. -->
+  <form id="confirmation-form">
+    <!-- Labels are build-time HTML; the script fills in the stored values. -->
+    <div
+      id="confirmation-list"
+      class="grid gap-2 p-4 bg-surface-alt rounded-sm max-w-[400px] mb-4"
+    >
+      {
+        fields.map((f) => (
+          <div>
+            <strong>{f.label}: </strong><span id={`confirmation-value-${f.key}`}></span>
+          </div>
+        ))
+      }
+    </div>
+    <div class="flex gap-4">
+      <SecondaryLink href={backHref}>&larr; Back</SecondaryLink>
+      <PrimaryButton type="submit">Confirm & Submit</PrimaryButton>
+    </div>
+  </form>
 </div>
 
 <script>
-  // Runs once for every instance; each confirms and clears its own record.
-  document
-    .querySelectorAll<HTMLElement>(".step-confirmation")
-    .forEach((root) => {
-      const key = root.dataset.storageKey;
-      const list = root.querySelector("#confirmation-list");
-      const result = root.querySelector<HTMLElement>("#confirmation-result");
-      const btn = root.querySelector("#confirmation-submit");
-      if (!key || !list || !result || !btn) return;
+  import { bind } from "starbind:features/multi-step/components/StepConfirmation";
 
-      // Nothing stored: StepGuard is already sending the user back
-      const saved = sessionStorage.getItem(key);
-      if (!saved) return;
-      const data: Record<string, unknown> = JSON.parse(saved);
+  // One per page: a second copy would repeat its fixed ids
+  const ui = bind(document);
+  const {
+    stepConfirmation: root,
+    confirmationResult: result,
+    confirmationForm: form,
+    confirmationList: list,
+  } = ui;
+  const key = root.dataset.storageKey;
 
-      // Each row carries the key of the value it shows
-      for (const el of list.querySelectorAll<HTMLElement>("[data-field]")) {
-        const value = data[el.dataset.field ?? ""];
-        // textContent is never parsed as HTML, so it needs no escaping
-        el.textContent = typeof value === "string" ? value : "";
-      }
+  // Nothing stored: StepGuard is already sending the user back
+  const saved = key ? sessionStorage.getItem(key) : null;
+  if (key && saved) {
+    const data: Record<string, unknown> = JSON.parse(saved);
 
-      btn.addEventListener("click", () => {
-        sessionStorage.removeItem(key);
-        list.remove();
-        result.hidden = false;
-        btn.remove();
-        result.focus();
-      });
+    // Each row's value is named by its key; a key no row shows finds none
+    for (const [field, value] of Object.entries(data)) {
+      const el = ui.confirmationValue(field);
+      // textContent is never parsed as HTML, so it needs no escaping
+      if (el && typeof value === "string") el.textContent = value;
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      sessionStorage.removeItem(key);
+      list.remove();
+      result.hidden = false;
+      // The button that submitted, so it needs no lookup of its own
+      event.submitter?.remove();
+      result.focus();
     });
+  }
 </script>

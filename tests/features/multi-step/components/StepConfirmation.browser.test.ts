@@ -17,9 +17,10 @@ test("renders every label at build time with a slot for its value", async () => 
     "Name: ",
     "Email: ",
   ]);
-  expect(
-    rows.map((r) => r.querySelector<HTMLElement>("[data-field]")?.dataset.field),
-  ).toEqual(["name", "email"]);
+  expect(rows.map((r) => r.querySelector("span")?.id)).toEqual([
+    "confirmation-value-name",
+    "confirmation-value-email",
+  ]);
   expect(
     page.getByRole("link", { name: /Back/ }).element().getAttribute("href"),
   ).toBe("/step2");

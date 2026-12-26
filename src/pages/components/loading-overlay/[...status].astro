@@ -2,7 +2,6 @@
 import ActionResult from "../../../features/loading-overlay/components/ActionResult.astro";
 import ActionRunner from "../../../features/loading-overlay/components/ActionRunner.astro";
 import PatternLayout from "../../../shared/layout/PatternLayout.astro";
-import { Ids } from "../../../shared/lib/ids";
 import { route } from "../../../shared/lib/route";
 
 // The result is a path segment, not a query param: each state is its own
@@ -38,7 +37,6 @@ const page = ["components", "loading-overlay"];
       <ActionResult status={status} resetHref={route(page)} />
     ) : (
       <ActionRunner
-        id={Ids.overlay}
         completeHref={route([...page, "complete"])}
         errorHref={route([...page, "error"])}
       />

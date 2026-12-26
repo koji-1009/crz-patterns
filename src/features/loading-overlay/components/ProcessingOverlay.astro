@@ -1,8 +1,7 @@
 ---
-interface Props {
-  id: string;
-}
-const { id } = Astro.props;
+import { Ids } from "../../../shared/lib/ids";
+
+const id = Ids.overlay;
 const state = "flex flex-col items-center";
 const mark =
   "size-12 rounded-full flex items-center justify-center text-2xl animate-pop";

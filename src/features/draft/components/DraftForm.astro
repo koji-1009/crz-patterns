@@ -4,11 +4,10 @@ import PrimaryButton from "../../../shared/components/PrimaryButton.astro";
 import TextAreaField from "./TextAreaField.astro";
 
 interface Props {
-  id: string;
   action: string;
   storageKey: string;
 }
-const { id, action, storageKey } = Astro.props;
+const { action, storageKey } = Astro.props;
 ---
 
 <!-- GET back to this page, not POST: GitHub Pages serves static files and
@@ -16,71 +15,70 @@ const { id, action, storageKey } = Astro.props;
      the submit leaves the site root and 404s. Inputs carry no `name`, so the GET
      puts no personal data in the URL; the draft is keyed by id instead. -->
 <form
-  id={`${id}-form`}
+  id="draft-form"
   method="get"
   action={action}
-  class="draft-form"
   data-storage-key={storageKey}
 >
   <div class="grid gap-4 max-w-[400px]">
     <FormField
       label="Name"
       type="text"
-      id={`${id}-name`}
+      id="draft-name"
       autocomplete="name"
     />
     <FormField
       label="Email"
       type="email"
-      id={`${id}-email`}
+      id="draft-email"
       autocomplete="email"
     />
-    <TextAreaField label="Message" id={`${id}-message`} rows={3} />
+    <TextAreaField label="Message" id="draft-message" rows={3} />
     <PrimaryButton type="submit">Submit</PrimaryButton>
   </div>
 </form>
 
 <script>
-  // Runs once for every instance; each form keeps its draft under its own key.
-  document
-    .querySelectorAll<HTMLFormElement>("form.draft-form")
-    .forEach((form) => {
-      const key = form.dataset.storageKey;
-      if (!key) return;
+  import { bind } from "starbind:features/draft/components/DraftForm";
 
-      // Restore
-      const saved = sessionStorage.getItem(key);
-      if (saved) {
-        const data = JSON.parse(saved);
-        for (const [id, value] of Object.entries(data)) {
-          const el = form.elements.namedItem(id);
-          if (
-            el instanceof HTMLInputElement ||
-            el instanceof HTMLTextAreaElement
-          ) {
-            el.value = value as string;
-          }
+  // One per page: a second copy would repeat its fixed ids
+  const { draftForm: form } = bind(document);
+  const key = form.dataset.storageKey;
+
+  if (key) {
+    // Restore
+    const saved = sessionStorage.getItem(key);
+    if (saved) {
+      const data = JSON.parse(saved);
+      for (const [id, value] of Object.entries(data)) {
+        const el = form.elements.namedItem(id);
+        if (
+          el instanceof HTMLInputElement ||
+          el instanceof HTMLTextAreaElement
+        ) {
+          el.value = value as string;
         }
       }
+    }
 
-      // Save on input
-      form.addEventListener("input", () => {
-        const data: Record<string, string> = {};
-        for (const el of form.elements) {
-          if (
-            (el instanceof HTMLInputElement ||
-              el instanceof HTMLTextAreaElement) &&
-            el.id
-          ) {
-            data[el.id] = el.value;
-          }
+    // Save on input
+    form.addEventListener("input", () => {
+      const data: Record<string, string> = {};
+      for (const el of form.elements) {
+        if (
+          (el instanceof HTMLInputElement ||
+            el instanceof HTMLTextAreaElement) &&
+          el.id
+        ) {
+          data[el.id] = el.value;
         }
-        sessionStorage.setItem(key, JSON.stringify(data));
-      });
-
-      // Clear on submit
-      form.addEventListener("submit", () => {
-        sessionStorage.removeItem(key);
-      });
+      }
+      sessionStorage.setItem(key, JSON.stringify(data));
     });
+
+    // Clear on submit
+    form.addEventListener("submit", () => {
+      sessionStorage.removeItem(key);
+    });
+  }
 </script>

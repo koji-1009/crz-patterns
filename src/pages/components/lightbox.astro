@@ -1,7 +1,6 @@
 ---
 import Lightbox from "../../features/lightbox/components/Lightbox.astro";
 import PatternLayout from "../../shared/layout/PatternLayout.astro";
-import { Ids } from "../../shared/lib/ids";
 ---
 
 <PatternLayout
@@ -11,5 +10,5 @@ import { Ids } from "../../shared/lib/ids";
   layer="1-2"
   jsShipped="inline <script> only"
 >
-  <Lightbox id={Ids.lightbox} count={6} />
+  <Lightbox count={6} />
 </PatternLayout>

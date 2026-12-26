@@ -1,102 +1,104 @@
 ---
 import PrimaryButton from "../../../shared/components/PrimaryButton.astro";
+import { Ids } from "../../../shared/lib/ids";
 import ProcessingOverlay from "./ProcessingOverlay.astro";
-import SelectField from "./SelectField.astro";
 
 interface Props {
-  id: string;
   completeHref: string;
   errorHref: string;
 }
-const { id, completeHref, errorHref } = Astro.props;
+const { completeHref, errorHref } = Astro.props;
+const select = "border border-border rounded-sm p-2 bg-surface w-full mt-1";
 ---
 
 <!-- The settings and the overlay they configure. The script reads one and
-     drives the other, so both live here with it. -->
+     drives the other, so both live here with it. The selects are written here,
+     not in a child component, so this template binds them for the script. -->
 <div
-  class="action-runner"
-  data-overlay={id}
+  id="action-runner"
   data-complete-href={completeHref}
   data-error-href={errorHref}
 >
   <h3 class="mb-4">Action Settings</h3>
   <div class="grid gap-4 max-w-[400px]">
-    <SelectField label="Delay" id="action-delay">
-      <option value="300">300ms</option>
-      <option value="1000" selected>1 sec</option>
-      <option value="3000">3 sec</option>
-    </SelectField>
-    <SelectField label="Result" id="action-result">
-      <option value="success">Success</option>
-      <option value="error">Error (ActionError)</option>
-    </SelectField>
-    <SelectField label="After completion" id="action-after">
-      <option value="overlay">Show in overlay, then close</option>
-      <option value="navigate">Navigate to the result page (URL canonical)</option>
-    </SelectField>
-    <PrimaryButton command="show-modal" commandfor={id}
+    <label>
+      Delay
+      <select id="action-delay" class={select}>
+        <option value="300">300ms</option>
+        <option value="1000" selected>1 sec</option>
+        <option value="3000">3 sec</option>
+      </select>
+    </label>
+    <label>
+      Result
+      <select id="action-result" class={select}>
+        <option value="success">Success</option>
+        <option value="error">Error (ActionError)</option>
+      </select>
+    </label>
+    <label>
+      After completion
+      <select id="action-after" class={select}>
+        <option value="overlay">Show in overlay, then close</option>
+        <option value="navigate">Navigate to the result page (URL canonical)</option>
+      </select>
+    </label>
+    <PrimaryButton command="show-modal" commandfor={Ids.overlay}
       >Execute Action</PrimaryButton
     >
   </div>
-  <ProcessingOverlay id={id} />
+  <ProcessingOverlay />
 </div>
 
 <script>
-  // Runs once for every instance; each runner drives its own overlay.
-  document
-    .querySelectorAll<HTMLElement>(".action-runner")
-    .forEach((root) => {
-      const { overlay: id, completeHref, errorHref } = root.dataset;
-      if (!id || !completeHref || !errorHref) return;
-      const part = (suffix: string) => document.getElementById(`${id}${suffix}`);
-      const cfg = (name: string) =>
-        root.querySelector<HTMLSelectElement>(`#action-${name}`);
-      const overlay = part("") as HTMLDialogElement | null;
-      const olLoading = part("-loading");
-      const olCancel = part("-cancel");
-      const olSuccess = part("-success");
-      const olError = part("-error");
-      const cfgDelay = cfg("delay");
-      const cfgResult = cfg("result");
-      const cfgAfter = cfg("after");
-      if (
-        !overlay ||
-        !olLoading ||
-        !olCancel ||
-        !olSuccess ||
-        !olError ||
-        !cfgDelay ||
-        !cfgResult ||
-        !cfgAfter
-      )
-        return;
+  import { bind } from "starbind:features/loading-overlay/components/ActionRunner";
+  import { bind as bindOverlay } from "starbind:features/loading-overlay/components/ProcessingOverlay";
 
-      // The button opens the overlay; this only runs the simulated work.
-      overlay.addEventListener("command", (event) => {
-        const { command } = event as Event & { command: string };
-        if (command !== "show-modal") return;
+  // One per page: a second copy would repeat its fixed ids
+  const {
+    actionRunner: root,
+    actionDelay: cfgDelay,
+    actionResult: cfgResult,
+    actionAfter: cfgAfter,
+  } = bind(document);
+  // The overlay's elements are ProcessingOverlay's template, so its bindings
+  // find them
+  const {
+    overlay,
+    overlayLoading: olLoading,
+    overlayCancel: olCancel,
+    overlaySuccess: olSuccess,
+    overlayError: olError,
+  } = bindOverlay(document);
+  const { completeHref, errorHref } = root.dataset;
 
-        olLoading.hidden = false;
-        // The work is now ours to finish, so the fallback way out goes
-        olCancel.hidden = true;
-        olSuccess.hidden = true;
-        olError.hidden = true;
+  if (completeHref && errorHref) {
+    // The button opens the overlay; this only runs the simulated work.
+    overlay.addEventListener("command", (event) => {
+      const { command } = event as Event & { command: string };
+      if (command !== "show-modal") return;
 
-        const delay = Number(cfgDelay.value);
-        const success = cfgResult.value === "success";
-        const after = cfgAfter.value;
+      olLoading.hidden = false;
+      // The work is now ours to finish, so the fallback way out goes
+      olCancel.hidden = true;
+      olSuccess.hidden = true;
+      olError.hidden = true;
 
-        setTimeout(() => {
-          if (after === "navigate") {
-            // No user action here — a timer fired, so the close is programmatic
-            overlay.close();
-            window.location.assign(success ? completeHref : errorHref);
-          } else {
-            olLoading.hidden = true;
-            olSuccess.hidden = !success;
-            olError.hidden = success;
-          }
-        }, delay);
-      });
+      const delay = Number(cfgDelay.value);
+      const success = cfgResult.value === "success";
+      const after = cfgAfter.value;
+
+      setTimeout(() => {
+        if (after === "navigate") {
+          // No user action here — a timer fired, so the close is programmatic
+          overlay.close();
+          window.location.assign(success ? completeHref : errorHref);
+        } else {
+          olLoading.hidden = true;
+          olSuccess.hidden = !success;
+          olError.hidden = success;
+        }
+      }, delay);
     });
+  }
 </script>
