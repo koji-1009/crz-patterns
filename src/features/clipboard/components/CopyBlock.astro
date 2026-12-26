@@ -2,9 +2,13 @@
 import { snippets } from "../data/snippets";
 ---
 
-<!-- Every block's id comes from the snippet list, so the script binds each one
-     by the same id instead of searching the page for copies. -->
-<div class="grid gap-4 max-w-[500px]">
+<!-- Every block's id comes from the snippet list. The script gets those ids from
+     `data-snippet-ids`, so the snippets' text ships once, in the markup. -->
+<div
+  id="copy-blocks"
+  data-snippet-ids={snippets.map((snippet) => snippet.id).join(" ")}
+  class="grid gap-4 max-w-[500px]"
+>
   {
     snippets.map((snippet) => (
       <div>
@@ -33,12 +37,12 @@ import { snippets } from "../data/snippets";
 
 <script>
   import { bind } from "starbind:features/clipboard/components/CopyBlock";
-  import { snippets } from "../data/snippets";
 
   const ui = bind(document);
+  const ids = (ui.copyBlocks.dataset.snippetIds ?? "").split(" ");
   // The listener lives on each copy target, and event.source gives back
   // whichever button was pressed.
-  for (const { id } of snippets) {
+  for (const id of ids) {
     const target = ui.snippetId(id);
     if (!target) continue;
     target.addEventListener("command", async (event) => {

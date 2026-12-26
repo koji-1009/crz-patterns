@@ -14,8 +14,8 @@ const { page, totalPages, items, nextHref } = Astro.props;
 <!-- String() writes the numbers as text, which the build knows Astro escapes,
      so the elements that follow stay required. -->
 <p class="text-sm text-muted mb-2">
-  Page <span id="page-indicator">{String(page)}</span> of {String(totalPages)}
-  — watch the URL advance as you scroll.
+  Page <span id="page-indicator">{String(page)}</span> of {String(totalPages)} — watch
+  the URL advance as you scroll.
 </p>
 <!-- The script fetches the next page's HTML and moves this container's
      children across, so its structure is the contract between pages.
@@ -63,17 +63,14 @@ const { page, totalPages, items, nextHref } = Astro.props;
 
   document.addEventListener("DOMContentLoaded", () => {
     observer?.disconnect();
-    const ui = bind(document);
-    const { pages, pageIndicator: indicator } = ui;
-    const linkEl = ui.loadMore;
+    const { pages, pageIndicator: indicator, loadMore: link } = bind(document);
     // Rendered after the list's items, so the template cannot promise it
-    if (!(linkEl instanceof HTMLAnchorElement)) return;
-    // Narrowed binding: hoisted inner functions don't inherit the guard above
-    const link = linkEl;
+    if (!(link instanceof HTMLAnchorElement)) return;
 
     let loading = false;
 
-    async function loadNext() {
+    // An arrow function keeps the guard's narrowing; a hoisted one would not
+    const loadNext = async (): Promise<void> => {
       if (loading) return;
       loading = true;
       const pageHref = link.href;
@@ -114,7 +111,7 @@ const { page, totalPages, items, nextHref } = Astro.props;
       } finally {
         loading = false;
       }
-    }
+    };
 
     observer = new IntersectionObserver(
       (entries) => {

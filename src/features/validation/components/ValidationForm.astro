@@ -53,7 +53,6 @@ import PrimaryButton from "../../../shared/components/PrimaryButton.astro";
 <script>
   import { bind } from "starbind:features/validation/components/ValidationForm";
 
-  // One per page: a second copy would repeat its fixed ids
   const { validationForm: form, validationSuccess: success } = bind(document);
   // Rendered after the fields' components, so the template cannot promise it
   if (success) {

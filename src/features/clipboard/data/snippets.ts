@@ -1,7 +1,6 @@
 import { Ids } from "../../../shared/lib/ids";
 
-// The blocks the clipboard demo shows. The template renders one per entry and
-// the script binds each by the same id, so both read this one list.
+// The blocks the clipboard demo shows. The template renders one per entry.
 export const snippets = [
   {
     id: Ids.snippetJs,

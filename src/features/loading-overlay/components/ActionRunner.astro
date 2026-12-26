@@ -1,7 +1,6 @@
 ---
 import PrimaryButton from "../../../shared/components/PrimaryButton.astro";
 import { Ids } from "../../../shared/lib/ids";
-import ProcessingOverlay from "./ProcessingOverlay.astro";
 
 interface Props {
   completeHref: string;
@@ -9,16 +8,63 @@ interface Props {
 }
 const { completeHref, errorHref } = Astro.props;
 const select = "border border-border rounded-sm p-2 bg-surface w-full mt-1";
+const id = Ids.overlay;
+const state = "flex flex-col items-center";
+const mark =
+  "size-12 rounded-full flex items-center justify-center text-2xl animate-pop";
+const closeBtn =
+  "mt-6 px-4 py-2 border border-white rounded-sm text-white cursor-pointer hover:bg-white/20";
 ---
 
 <!-- The settings and the overlay they configure. The script reads one and
-     drives the other, so both live here with it. The selects are written here,
-     not in a child component, so this template binds them for the script. -->
+     drives the other, so both are written here, not in child components: this
+     template binds them for the script. The overlay comes before the button's
+     component, which would make the elements after it nullable. -->
 <div
   id="action-runner"
   data-complete-href={completeHref}
   data-error-href={errorHref}
 >
+  <!-- closedby="none" refuses Esc while processing, no listener. The text sits
+       on the dark backdrop, not on a theme surface, so it stays white. -->
+  <dialog
+    id={id}
+    closedby="none"
+    class="m-auto border-none outline-none bg-transparent text-white max-w-screen max-h-screen backdrop:bg-black/60"
+  >
+    <div id={`${id}-loading`} class={state}>
+      <div
+        class="size-12 rounded-full border-4 border-white/30 border-t-white animate-[spin_0.8s_linear_infinite]"
+      >
+      </div>
+      <p class="mt-4 text-lg">Processing...</p>
+      <!-- The opener is declarative, so the overlay can open before the script
+           that runs the work has loaded, or when it fails to. This way out is
+           the default; the script hides it once it actually owns the work. -->
+      <button
+        type="button"
+        command="close"
+        commandfor={id}
+        id={`${id}-cancel`}
+        class={closeBtn}>Cancel</button
+      >
+    </div>
+    <div id={`${id}-success`} class={state} hidden>
+      <div class:list={[mark, "bg-success text-on-success"]}>&#10003;</div>
+      <p class="mt-4 text-lg">Complete!</p>
+      <button type="button" command="close" commandfor={id} class={closeBtn}
+        >Close</button
+      >
+    </div>
+    <div id={`${id}-error`} class={state} hidden>
+      <div class:list={[mark, "bg-danger text-on-danger font-bold"]}>!</div>
+      <p class="mt-4 text-lg">Error: ActionError</p>
+      <p class="mt-1 text-sm opacity-75">INTERNAL_SERVER_ERROR</p>
+      <button type="button" command="close" commandfor={id} class={closeBtn}
+        >Dismiss</button
+      >
+    </div>
+  </dialog>
   <h3 class="mb-4">Action Settings</h3>
   <div class="grid gap-4 max-w-[400px]">
     <label>
@@ -43,34 +89,27 @@ const select = "border border-border rounded-sm p-2 bg-surface w-full mt-1";
         <option value="navigate">Navigate to the result page (URL canonical)</option>
       </select>
     </label>
-    <PrimaryButton command="show-modal" commandfor={Ids.overlay}
+    <PrimaryButton command="show-modal" commandfor={id}
       >Execute Action</PrimaryButton
     >
   </div>
-  <ProcessingOverlay />
 </div>
 
 <script>
   import { bind } from "starbind:features/loading-overlay/components/ActionRunner";
-  import { bind as bindOverlay } from "starbind:features/loading-overlay/components/ProcessingOverlay";
 
-  // One per page: a second copy would repeat its fixed ids
   const {
-    actionRunner: root,
-    actionDelay: cfgDelay,
-    actionResult: cfgResult,
-    actionAfter: cfgAfter,
-  } = bind(document);
-  // The overlay's elements are ProcessingOverlay's template, so its bindings
-  // find them
-  const {
+    actionRunner,
+    actionDelay,
+    actionResult,
+    actionAfter,
     overlay,
-    overlayLoading: olLoading,
-    overlayCancel: olCancel,
-    overlaySuccess: olSuccess,
-    overlayError: olError,
-  } = bindOverlay(document);
-  const { completeHref, errorHref } = root.dataset;
+    overlayLoading,
+    overlayCancel,
+    overlaySuccess,
+    overlayError,
+  } = bind(document);
+  const { completeHref, errorHref } = actionRunner.dataset;
 
   if (completeHref && errorHref) {
     // The button opens the overlay; this only runs the simulated work.
@@ -78,15 +117,15 @@ const select = "border border-border rounded-sm p-2 bg-surface w-full mt-1";
       const { command } = event as Event & { command: string };
       if (command !== "show-modal") return;
 
-      olLoading.hidden = false;
+      overlayLoading.hidden = false;
       // The work is now ours to finish, so the fallback way out goes
-      olCancel.hidden = true;
-      olSuccess.hidden = true;
-      olError.hidden = true;
+      overlayCancel.hidden = true;
+      overlaySuccess.hidden = true;
+      overlayError.hidden = true;
 
-      const delay = Number(cfgDelay.value);
-      const success = cfgResult.value === "success";
-      const after = cfgAfter.value;
+      const delay = Number(actionDelay.value);
+      const success = actionResult.value === "success";
+      const after = actionAfter.value;
 
       setTimeout(() => {
         if (after === "navigate") {
@@ -94,9 +133,9 @@ const select = "border border-border rounded-sm p-2 bg-surface w-full mt-1";
           overlay.close();
           window.location.assign(success ? completeHref : errorHref);
         } else {
-          olLoading.hidden = true;
-          olSuccess.hidden = !success;
-          olError.hidden = success;
+          overlayLoading.hidden = true;
+          overlaySuccess.hidden = !success;
+          overlayError.hidden = success;
         }
       }, delay);
     });

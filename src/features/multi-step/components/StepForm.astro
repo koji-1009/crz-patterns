@@ -22,9 +22,8 @@ const { action, storageKey } = Astro.props;
 <script>
   import { bind } from "starbind:features/multi-step/components/StepForm";
 
-  // One per page: a second copy would repeat its fixed ids. The form merges
-  // its fields into the stored record, so a later step keeps what an earlier
-  // one saved.
+  // The form merges its fields into the stored record, so a later step keeps
+  // what an earlier one saved.
   const { stepForm: form } = bind(document);
   const key = form.dataset.storageKey;
 

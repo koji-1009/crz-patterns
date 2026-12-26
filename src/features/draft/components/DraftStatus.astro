@@ -26,7 +26,6 @@ const { storageKey } = Astro.props;
 <script>
   import { bind } from "starbind:features/draft/components/DraftStatus";
 
-  // One per page: a second copy would repeat its fixed ids
   const { draftStatus: status, draftCount: count } = bind(document);
   const key = status.dataset.storageKey;
   if (key) {

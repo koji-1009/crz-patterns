@@ -22,7 +22,6 @@ const { items } = Astro.props;
 <script>
   import { bind } from "starbind:features/drag-drop/components/SortableList";
 
-  // One per page: a second copy would repeat its fixed id
   const { sortable: list } = bind(document);
   let dragged: HTMLElement | null = null;
 

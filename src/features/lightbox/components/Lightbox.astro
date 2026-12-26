@@ -61,7 +61,6 @@ const images = Array.from({ length: count }, (_, i) => i + 1);
 <script>
   import { bind } from "starbind:features/lightbox/components/Lightbox";
 
-  // One per page: a second copy would repeat its fixed ids
   const { lightbox: dialog, lightboxImg: img } = bind(document);
 
   // The browser owns the invocation; the listener only swaps the source.

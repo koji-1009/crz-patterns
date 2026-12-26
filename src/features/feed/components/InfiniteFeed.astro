@@ -44,40 +44,35 @@ const firstChunk = feedPage(1);
 <script>
   import { bind } from "starbind:features/feed/components/InfiniteFeed";
   import { file } from "../../../shared/lib/route";
+  import type { FeedItem } from "../types";
 
-  // One per page: a second copy would repeat its fixed ids
   const {
     infiniteFeed: root,
     feedBox: box,
     feedList: feed,
-    feedSentinel: sentinelEl,
-    feedItemTemplate: templateEl,
-    feedRetryTemplate: retryTemplateEl,
-    feedEnd: endEl,
+    feedSentinel: sentinel,
+    feedItemTemplate: template,
+    feedRetryTemplate: retryTemplate,
+    feedEnd: end,
   } = bind(document);
   // Rendered after the build-time list, so the template cannot promise them
   if (
-    sentinelEl &&
-    templateEl &&
-    retryTemplateEl instanceof HTMLTemplateElement &&
-    endEl
+    sentinel &&
+    template &&
+    retryTemplate instanceof HTMLTemplateElement &&
+    end
   ) {
-    // Narrowed bindings: hoisted inner functions don't inherit the guard above
-    const sentinel = sentinelEl;
-    const template = templateEl;
-    const retryTemplate = retryTemplateEl;
-    const end = endEl;
-
     let nextPage = Number(root.dataset.nextPage);
     const totalPages = Number(root.dataset.totalPages);
     const pageSize = Number(root.dataset.pageSize);
     let skeletons: HTMLLIElement[] = [];
     let loading = false;
 
-    function makeSkeleton(): HTMLLIElement | null {
+    // Arrow functions keep the guard's narrowing; hoisted ones would not
+    const makeSkeleton = (): HTMLLIElement | null => {
       const node = template.content.cloneNode(true) as DocumentFragment;
       return node.querySelector("li");
-    }
+    };
 
     // Placeholder rows are a Layer 3 affordance, so they are inserted here
     // rather than in the build-time HTML — the no-JS page stays clean.
@@ -95,10 +90,7 @@ const firstChunk = feedPage(1);
       if (first) observer.observe(first);
     }
 
-    function fill(
-      li: HTMLLIElement,
-      item: { title: string; body: string; seed: string },
-    ) {
+    function fill(li: HTMLLIElement, item: FeedItem) {
       const img = li.querySelector("img");
       if (img) {
         img.src = `https://picsum.photos/seed/${item.seed}/128/128`;
@@ -122,7 +114,7 @@ const firstChunk = feedPage(1);
       }
     }
 
-    async function loadNext() {
+    const loadNext = async (): Promise<void> => {
       if (loading) return;
       loading = true;
       try {
@@ -130,8 +122,7 @@ const firstChunk = feedPage(1);
           file(["extra", "infinite-scroll", "feed", `${nextPage}.json`]),
         );
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const items: { title: string; body: string; seed: string }[] =
-          await res.json();
+        const items: FeedItem[] = await res.json();
         observer.disconnect();
         items.forEach((item, i) => {
           let li = skeletons[i];
@@ -167,7 +158,7 @@ const firstChunk = feedPage(1);
       } finally {
         loading = false;
       }
-    }
+    };
 
     const observer = new IntersectionObserver(
       (entries) => {

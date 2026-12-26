@@ -41,7 +41,6 @@ const { action, storageKey } = Astro.props;
 <script>
   import { bind } from "starbind:features/draft/components/DraftForm";
 
-  // One per page: a second copy would repeat its fixed ids
   const { draftForm: form } = bind(document);
   const key = form.dataset.storageKey;
 

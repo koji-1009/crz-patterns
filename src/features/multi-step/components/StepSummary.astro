@@ -19,7 +19,6 @@ const { label, storageKey, fields } = Astro.props;
 <script>
   import { bind } from "starbind:features/multi-step/components/StepSummary";
 
-  // One per page: a second copy would repeat its fixed id
   const { stepSummary: summary } = bind(document);
   const { label, storageKey, fields } = summary.dataset;
   const saved = storageKey ? sessionStorage.getItem(storageKey) : null;
