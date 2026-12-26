@@ -1,21 +1,6 @@
 ---
 import CopyBlock from "../../features/clipboard/components/CopyBlock.astro";
 import PatternLayout from "../../shared/layout/PatternLayout.astro";
-import { Ids } from "../../shared/lib/ids";
-
-const jsSnippet = `const greeting = "Hello, World!";
-console.log(greeting);`;
-
-const shellSnippet = `npm create astro@latest
-cd my-project
-npm run dev`;
-
-const cssSnippet = `.container {
-  display: grid;
-  gap: 1rem;
-  max-width: 960px;
-  margin: 0 auto;
-}`;
 ---
 
 <PatternLayout
@@ -25,9 +10,5 @@ const cssSnippet = `.container {
   layer="1"
   jsShipped="inline <script> only"
 >
-  <div class="grid gap-4 max-w-[500px]">
-    <CopyBlock label="JavaScript" id={Ids.snippetJs} code={jsSnippet} />
-    <CopyBlock label="Shell" id={Ids.snippetShell} code={shellSnippet} />
-    <CopyBlock label="CSS" id={Ids.snippetCss} code={cssSnippet} />
-  </div>
+  <CopyBlock />
 </PatternLayout>

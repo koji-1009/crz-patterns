@@ -7,18 +7,16 @@ const component = "features/loading-overlay/components/ActionRunner";
 
 test("carries both result URLs for its script", async () => {
   await mount(component, {
-    id: "ov",
     completeHref: "/r/complete",
     errorHref: "/r/error",
   });
-  const root = $(".action-runner");
-  expect(root.dataset.overlay).toBe("ov");
+  const root = $("#action-runner");
   expect(root.dataset.completeHref).toBe("/r/complete");
   expect(root.dataset.errorHref).toBe("/r/error");
 });
 
 test("labels every setting the script reads", async () => {
-  await mount(component, { id: "ov", completeHref: "/c", errorHref: "/e" });
+  await mount(component, { completeHref: "/c", errorHref: "/e" });
   for (const [label, id] of [
     ["Delay", "action-delay"],
     ["Result", "action-result"],
@@ -30,7 +28,7 @@ test("labels every setting the script reads", async () => {
 });
 
 test("the execute button opens its overlay with no script", async () => {
-  await mount(component, { id: "ov", completeHref: "/c", errorHref: "/e" });
+  await mount(component, { completeHref: "/c", errorHref: "/e" });
   await page.getByRole("button", { name: "Execute Action" }).click();
-  expect($<HTMLDialogElement>("dialog#ov").open).toBe(true);
+  expect($<HTMLDialogElement>("dialog#overlay").open).toBe(true);
 });

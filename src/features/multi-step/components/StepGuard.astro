@@ -10,18 +10,16 @@ const { storageKey, restartHref } = Astro.props;
      (a direct link, a new tab), the script sends the user back to the start. -->
 <span
   hidden
-  class="step-guard"
+  id="step-guard"
   data-storage-key={storageKey}
   data-restart-href={restartHref}></span>
 
 <script>
-  for (const guard of document.querySelectorAll<HTMLElement>(
-    ".step-guard",
-  )) {
-    const { storageKey, restartHref } = guard.dataset;
-    if (storageKey && restartHref && !sessionStorage.getItem(storageKey)) {
-      window.location.assign(restartHref);
-      break;
-    }
+  import { bind } from "starbind:features/multi-step/components/StepGuard";
+
+  const { stepGuard: guard } = bind(document);
+  const { storageKey, restartHref } = guard.dataset;
+  if (storageKey && restartHref && !sessionStorage.getItem(storageKey)) {
+    window.location.assign(restartHref);
   }
 </script>

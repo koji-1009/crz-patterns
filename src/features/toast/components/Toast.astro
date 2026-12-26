@@ -1,8 +1,5 @@
 ---
-interface Props {
-  id: string;
-}
-const { id } = Astro.props;
+import { Ids } from "../../../shared/lib/ids";
 ---
 
 <!-- `flex` belongs on the open state only. Declaring display on the closed
@@ -15,28 +12,28 @@ const { id } = Astro.props;
      `data-type` picks the one shown, so the script only sets the type and
      adds the auto-hide timer. -->
 <div
-  id={id}
+  id={Ids.toast}
   popover="manual"
   role="alert"
   aria-live="assertive"
   data-type="info"
-  class="toast group fixed top-2 left-1/2 -translate-x-1/2 -translate-y-4 m-0 border-none items-center gap-2 py-4 px-6 rounded-md font-medium opacity-0 transition-[opacity,translate,display,overlay] duration-300 transition-discrete open:flex open:opacity-100 open:translate-y-0 starting:open:opacity-0 starting:open:-translate-y-4 data-[type=success]:bg-success data-[type=success]:text-on-success data-[type=error]:bg-danger data-[type=error]:text-on-danger data-[type=info]:bg-primary data-[type=info]:text-on-primary"
+  class="group fixed top-2 left-1/2 -translate-x-1/2 -translate-y-4 m-0 border-none items-center gap-2 py-4 px-6 rounded-md font-medium opacity-0 transition-[opacity,translate,display,overlay] duration-300 transition-discrete open:flex open:opacity-100 open:translate-y-0 starting:open:opacity-0 starting:open:-translate-y-4 data-[type=success]:bg-success data-[type=success]:text-on-success data-[type=error]:bg-danger data-[type=error]:text-on-danger data-[type=info]:bg-primary data-[type=info]:text-on-primary"
 >
-  <span class="toast-msg hidden gap-2 group-data-[type=success]:flex" data-type="success">
+  <span id="toast-msg-success" class="toast-msg hidden gap-2 group-data-[type=success]:flex" data-type="success">
     <span>✓</span>
     <span>Action completed successfully.</span>
   </span>
-  <span class="toast-msg hidden gap-2 group-data-[type=error]:flex" data-type="error">
+  <span id="toast-msg-error" class="toast-msg hidden gap-2 group-data-[type=error]:flex" data-type="error">
     <span>!</span>
     <span>Something went wrong.</span>
   </span>
-  <span class="toast-msg hidden gap-2 group-data-[type=info]:flex" data-type="info">
+  <span id="toast-msg-info" class="toast-msg hidden gap-2 group-data-[type=info]:flex" data-type="info">
     <span>ℹ</span>
     <span>Notification sent.</span>
   </span>
   <button
     type="button"
-    popovertarget={id}
+    popovertarget={Ids.toast}
     popovertargetaction="hide"
     aria-label="Close notification"
     class="ml-2 border-none bg-transparent text-inherit text-lg leading-none cursor-pointer"
@@ -45,28 +42,29 @@ const { id } = Astro.props;
 </div>
 
 <script>
-  // Runs once for every instance; each toast keeps its own timer.
-  document.querySelectorAll<HTMLElement>(".toast").forEach((toast) => {
-    // The types this toast has a message for, as its markup gives them
-    const types = new Set(
-      [...toast.querySelectorAll<HTMLElement>(".toast-msg")].map(
-        (msg) => msg.dataset.type,
-      ),
-    );
-    let timer: ReturnType<typeof setTimeout>;
+  import { bind } from "starbind:features/toast/components/Toast";
 
-    // event.source tells which button fired — no per-button wiring.
-    toast.addEventListener("command", (event) => {
-      const { command, source } = event as Event & {
-        command: string;
-        source: Element | null;
-      };
-      if (command !== "show-popover") return;
-      const type = (source as HTMLElement | null)?.dataset.type;
-      if (!type || !types.has(type)) return;
-      clearTimeout(timer);
-      toast.dataset.type = type;
-      timer = setTimeout(() => toast.hidePopover(), 3000);
-    });
+  const { toast, toastMsgSuccess, toastMsgError, toastMsgInfo } =
+    bind(document);
+  // The types this toast has a message for, as its markup gives them
+  const types = new Set(
+    [toastMsgSuccess, toastMsgError, toastMsgInfo].map(
+      (msg) => msg.dataset.type,
+    ),
+  );
+  let timer: ReturnType<typeof setTimeout>;
+
+  // event.source tells which button fired — no per-button wiring.
+  toast.addEventListener("command", (event) => {
+    const { command, source } = event as Event & {
+      command: string;
+      source: Element | null;
+    };
+    if (command !== "show-popover") return;
+    const type = (source as HTMLElement | null)?.dataset.type;
+    if (!type || !types.has(type)) return;
+    clearTimeout(timer);
+    toast.dataset.type = type;
+    timer = setTimeout(() => toast.hidePopover(), 3000);
   });
 </script>

@@ -9,7 +9,8 @@ const { storageKey } = Astro.props;
   <!-- Both messages are in the markup; `data-draft` picks the one shown, and
        the script fills in only the count. -->
   <p
-    class="draft-status group text-sm text-muted"
+    id="draft-status"
+    class="group text-sm text-muted"
     data-storage-key={storageKey}
   >
     <span class="hidden group-data-[draft=found]:inline"
@@ -23,20 +24,18 @@ const { storageKey } = Astro.props;
 </div>
 
 <script>
-  // Runs once for every instance; each reports the draft under its own key.
-  document
-    .querySelectorAll<HTMLElement>(".draft-status")
-    .forEach((status) => {
-      const key = status.dataset.storageKey;
-      const count = status.querySelector("#draft-count");
-      if (!key || !count) return;
-      const saved = sessionStorage.getItem(key);
-      if (saved) {
-        const data = JSON.parse(saved);
-        count.textContent = String(Object.values(data).filter(Boolean).length);
-        status.dataset.draft = "found";
-      } else {
-        status.dataset.draft = "none";
-      }
-    });
+  import { bind } from "starbind:features/draft/components/DraftStatus";
+
+  const { draftStatus: status, draftCount: count } = bind(document);
+  const key = status.dataset.storageKey;
+  if (key) {
+    const saved = sessionStorage.getItem(key);
+    if (saved) {
+      const data = JSON.parse(saved);
+      count.textContent = String(Object.values(data).filter(Boolean).length);
+      status.dataset.draft = "found";
+    } else {
+      status.dataset.draft = "none";
+    }
+  }
 </script>

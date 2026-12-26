@@ -7,7 +7,7 @@ test("carries its key and restart URL on a hidden element", async () => {
     storageKey: "multi-step",
     restartHref: "/step1",
   });
-  const guard = $(".step-guard");
+  const guard = $("#step-guard");
   expect(guard.hidden).toBe(true);
   expect(guard.dataset.storageKey).toBe("multi-step");
   expect(guard.dataset.restartHref).toBe("/step1");

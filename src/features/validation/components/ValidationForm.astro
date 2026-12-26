@@ -1,19 +1,9 @@
 ---
 import FormField from "../../../shared/components/FormField.astro";
 import PrimaryButton from "../../../shared/components/PrimaryButton.astro";
-
-interface Props {
-  id: string;
-}
-const { id } = Astro.props;
-const successId = `${id}-success`;
 ---
 
-<form
-  id={`${id}-form`}
-  class="validation-form grid gap-4 max-w-[400px]"
-  data-success={successId}
->
+<form id="validation-form" class="grid gap-4 max-w-[400px]">
   <FormField
     label="Name (required)"
     hint="Any text, cannot be empty"
@@ -52,7 +42,7 @@ const successId = `${id}-success`;
      screen readers announce the message when it appears. -->
 <div role="status">
   <div
-    id={successId}
+    id="validation-success"
     hidden
     class="mt-4 p-3 bg-success/10 border border-success rounded-sm text-success max-w-[400px] animate-fade-in-out"
   >
@@ -61,22 +51,20 @@ const successId = `${id}-success`;
 </div>
 
 <script>
-  // Runs once for every instance; each form reveals its own message.
-  document
-    .querySelectorAll<HTMLFormElement>("form.validation-form")
-    .forEach((form) => {
-      const successId = form.dataset.success;
-      const success = successId ? document.getElementById(successId) : null;
-      if (!success) return;
-      form.addEventListener("submit", (e) => {
-        e.preventDefault();
-        // Hiding and re-showing restarts the CSS animation from its first frame
+  import { bind } from "starbind:features/validation/components/ValidationForm";
+
+  const { validationForm: form, validationSuccess: success } = bind(document);
+  // Rendered after the fields' components, so the template cannot promise it
+  if (success) {
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      // Hiding and re-showing restarts the CSS animation from its first frame
+      success.hidden = true;
+      void success.offsetWidth;
+      success.hidden = false;
+      setTimeout(() => {
         success.hidden = true;
-        void success.offsetWidth;
-        success.hidden = false;
-        setTimeout(() => {
-          success.hidden = true;
-        }, 3000);
-      });
+      }, 3000);
     });
+  }
 </script>

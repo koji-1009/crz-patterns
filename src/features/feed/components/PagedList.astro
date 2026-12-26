@@ -11,9 +11,11 @@ interface Props {
 const { page, totalPages, items, nextHref } = Astro.props;
 ---
 
+<!-- String() writes the numbers as text, which the build knows Astro escapes,
+     so the elements that follow stay required. -->
 <p class="text-sm text-muted mb-2">
-  Page <span id="page-indicator">{page}</span> of {totalPages} — watch the URL
-  advance as you scroll.
+  Page <span id="page-indicator">{String(page)}</span> of {String(totalPages)} — watch
+  the URL advance as you scroll.
 </p>
 <!-- The script fetches the next page's HTML and moves this container's
      children across, so its structure is the contract between pages.
@@ -55,21 +57,21 @@ const { page, totalPages, items, nextHref } = Astro.props;
 }
 
 <script>
+  import { bind } from "starbind:features/feed/components/PagedList";
+
   let observer: IntersectionObserver | null = null;
 
   document.addEventListener("DOMContentLoaded", () => {
     observer?.disconnect();
-    const pages = document.getElementById("pages");
-    const link = document.getElementById(
-      "load-more",
-    ) as HTMLAnchorElement | null;
-    const indicator = document.getElementById("page-indicator");
-    if (!pages || !link) return;
+    const { pages, pageIndicator: indicator, loadMore: link } = bind(document);
+    // Rendered after the list's items, so the template cannot promise it
+    if (!(link instanceof HTMLAnchorElement)) return;
 
     let loading = false;
 
-    async function loadNext() {
-      if (loading || !pages || !link) return;
+    // An arrow function keeps the guard's narrowing; a hoisted one would not
+    const loadNext = async (): Promise<void> => {
+      if (loading) return;
       loading = true;
       const pageHref = link.href;
       try {
@@ -79,17 +81,18 @@ const { page, totalPages, items, nextHref } = Astro.props;
           await res.text(),
           "text/html",
         );
-        // Each fetched page contributes its divider band and its own card
-        const chunks = doc.querySelectorAll("#pages > *");
+        // The fetched page is this component's template too; any other page
+        // lacks its required elements, so bind throws into the catch below
+        const fetched = bind(doc);
+        // Each fetched page contributes its divider band and its own card,
+        // copied out first since appending moves them out of the live list
+        const chunks = [...fetched.pages.children];
         if (chunks.length === 0) throw new Error("unexpected response");
         for (const el of chunks) pages.appendChild(el);
         history.replaceState(null, "", pageHref);
-        if (indicator) {
-          const page = new URL(pageHref).pathname.split("/").filter(Boolean).pop();
-          if (page) indicator.textContent = page;
-        }
-        const nextLink = doc.getElementById("load-more");
-        const nextHref = nextLink?.getAttribute("href");
+        const page = new URL(pageHref).pathname.split("/").filter(Boolean).pop();
+        if (page) indicator.textContent = page;
+        const nextHref = fetched.loadMore?.getAttribute("href");
         if (nextHref) {
           link.href = new URL(nextHref, pageHref).href;
           // Re-observe so the callback fires again if the link is still in view
@@ -97,7 +100,7 @@ const { page, totalPages, items, nextHref } = Astro.props;
           observer?.observe(link);
         } else {
           observer?.disconnect();
-          const end = doc.getElementById("list-end");
+          const end = fetched.listEnd;
           if (end) link.replaceWith(end);
           else link.remove();
         }
@@ -108,7 +111,7 @@ const { page, totalPages, items, nextHref } = Astro.props;
       } finally {
         loading = false;
       }
-    }
+    };
 
     observer = new IntersectionObserver(
       (entries) => {
