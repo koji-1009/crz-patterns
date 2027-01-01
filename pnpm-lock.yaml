@@ -192,8 +192,8 @@ importers:
         specifier: ^7.5.3
         version: 7.5.3(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)
       starbind:
-        specifier: ^0.4.0
-        version: 0.4.0(astro@7.5.3(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
+        specifier: ^0.5.1
+        version: 0.5.1(astro@7.5.3(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
       tailwindcss:
         specifier: ^4.3.3
         version: 4.3.5
@@ -1731,11 +1731,11 @@ packages:
   space-separated-tokens@2.0.2:
     resolution: {integrity: sha512-PEGlAwrG8yXGXRjW32fGbg66JAlOAwbObuqVoJpv/mRgoWDQfgH1wDPvtzWyUSNAXBGSk8h755YDbbcEy3SH2Q==}
 
-  starbind@0.4.0:
-    resolution: {integrity: sha512-u/e+QFX/Hq/RBP5eXT8/iyfIq4NmX0Gcq2qZvE67DimQtjtymLlz+pIaFTMlKPlKX2yHO5jV1NLhGlUM57qaOQ==}
+  starbind@0.5.1:
+    resolution: {integrity: sha512-Ap8+bDWaXMO/snE+qCRBTdYFLi1JzS0tXALkSYhlAbIxomXPWio5BFPssxpusUdpdTALau0/00vUWNoQz+S/PA==}
     engines: {node: '>=24'}
     peerDependencies:
-      astro: ^7.3.6
+      astro: ^7.5.0
 
   std-env@4.3.0:
     resolution: {integrity: sha512-OtU/EgQ1kIm5KwqQpBC6ZEMXrZRui11w8zgfTWp8cdO9B8OaPsbA8bTHO2P+HNo1VlUTGMVBwPhydu6poeXiag==}
@@ -3424,7 +3424,7 @@ snapshots:
 
   space-separated-tokens@2.0.2: {}
 
-  starbind@0.4.0(astro@7.5.3(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)):
+  starbind@0.5.1(astro@7.5.3(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)):
     dependencies:
       astro: 7.5.3(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)
 
